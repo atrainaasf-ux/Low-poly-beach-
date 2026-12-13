@@ -1,6 +1,3 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#A000FF" android:strokeWidth="3.2" android:pathData="M10,62 C24,18 82,12 98,39 C104,51 82,69 48,82 C25,91 8,85 10,62"/>
-    <path android:fillColor="#A000FF" android:pathData="M53,10 L62,36 L91,35 L68,53 L74,83 L52,64 L29,84 L37,54 L13,38 L42,37 Z"/>
-    <path android:fillColor="#D000FF" android:pathData="M53,64 L81,61 L72,71 L61,72 L51,96 L43,100 Z"/>
-    <path android:fillColor="#B000FF" android:pathData="M91,72 L94,80 L103,83 L94,86 L91,95 L88,86 L79,83 L88,80 Z"/>
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/funkiton_logo"
+    android:gravity="center" />
