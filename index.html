@@ -131,6 +131,14 @@ canvas#gl{display:block;position:absolute;inset:0;width:100%;height:100%}
   .tabs{padding-right:150px}
   .tabs #lpb-lang,.tabs #lpb-aud{top:18px}
 }
+
+/* Compact APK download control: keep the icon small, never let SVG use its default size. */
+#fk-download{display:inline-flex;align-items:center;justify-content:center;gap:9px;max-width:100%;box-sizing:border-box;margin:18px auto 0;padding:11px 18px;border:1.5px solid rgba(56,189,248,.75);border-radius:13px;background:rgba(56,189,248,.12);color:#eaf7ff;text-decoration:none;font:800 14px "Trebuchet MS",Verdana,sans-serif;line-height:1.2;white-space:normal}
+#fk-download svg{display:block;width:22px;height:22px;min-width:22px;max-width:22px;flex:0 0 22px}
+#fk-download span{display:block;text-align:left}
+#fk-download small{display:block;margin-top:2px;font-size:10px;font-weight:600;opacity:.8}
+#fk-download:active{transform:scale(.98)}
+@media(max-width:420px){#fk-download{gap:7px;padding:10px 13px;font-size:13px}#fk-download svg{width:19px;height:19px;min-width:19px;max-width:19px;flex-basis:19px}}
 </style>
 
 </head>
