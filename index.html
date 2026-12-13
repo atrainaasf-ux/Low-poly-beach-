@@ -119,7 +119,7 @@ canvas#gl{display:block;position:absolute;inset:0;width:100%;height:100%}
 #bview{border-color:#00f0ff;background:rgba(10,52,64,.85)}
 #btp{border-color:#ffd23f;background:rgba(64,54,10,.85)}
 #bchat{border-color:#7dff9a;background:rgba(18,60,34,.85);margin-top:6px}
-#fk-thanks{flex:none;align-self:flex-end;max-width:100%;box-sizing:border-box;padding:5px 14px 9px;font-size:10px;font-weight:800;color:#fff;opacity:.92;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fk-thanks{flex:none;align-self:flex-end;max-width:100%;box-sizing:border-box;padding:6px 16px 11px;font-family:inherit;font-size:clamp(11px,3.7vw,15px);font-weight:800;color:#8d95a9;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* menu tabs: compact on phones, lang/music never under the badge */
 .tabs>div:first-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 @media (max-width:599px){
@@ -180,7 +180,7 @@ canvas#gl{display:block;position:absolute;inset:0;width:100%;height:100%}
     <div class="chips"><span class="chip"><b>WASD</b> Ходьба / руль</span><span class="chip"><b>E</b> Дверь / лифт / разговор</span><span class="chip"><b>F</b> Сесть / выйти</span><span class="chip"><b>V</b> 1-е / 3-е лицо</span><span class="chip"><b>M</b> Карта</span><span class="chip"><b>Пробел</b> Прыжок / ручник</span><span class="chip"><b>ЛКМ</b> Огонь</span><span class="chip"><b>ESC</b> Меню и миссии</span></div>
   </div>
   <div id="tab-miss"><div class="cols"><div><div class="sect">⭐ Главные миссии (8)</div><div id="list-main"></div></div><div><div class="sect">🌴 Побочные миссии (5)</div><div id="list-side"></div></div></div></div>
-</div><div id="fk-thanks">спасибо,это моя первая игра 💜</div></div>
+<div id="fk-thanks">Спасибо, это моя первая игра 💜</div></div></div>
 <div class="mdl" id="dlg"><div class="dp"><div class="dtop"><div><div class="dn" id="dn"></div><div class="dr" id="dr"></div></div><button class="dx" id="dx">✕</button></div><div class="sp" id="dsp"></div><div class="chs" id="dch"></div></div></div>
 <div class="mdl" id="choice"><div class="dp"><div class="dtop"><div><div class="dn">🏁 БОЛЬШАЯ ГОНКА</div><div class="dr">Выберите транспорт</div></div></div><div class="chs"><button class="cb" id="ch-car">🏎️ Спорткар — быстрый и устойчивый</button><button class="cb" id="ch-bike">🏍️ Мотоцикл — самый быстрый, но рискованный</button></div></div></div>
 <div id="toast">Уведомление</div>
@@ -199,7 +199,7 @@ canvas#gl{display:block;position:absolute;inset:0;width:100%;height:100%}
 'use strict';
 function showErr(e){ var d = document.getElementById('errbox'); if(!d){ d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;background:#b91c1c;color:#fff;font:12px monospace;padding:6px;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(d); } d.textContent = 'Ошибка: ' + (e && e.message ? e.message : e); }
 window.addEventListener('error', function(ev){ showErr(ev.message + ' (строка ' + ev.lineno + ')'); });
-var CH = 110, RC = [-84,-56,-28,0,28,56,84], XMAX = 138;
+var CH = 110, RC = [-84,-56,-28,0,28,56,84], XMAX = 138, ROLL = [];
 var $ = function(i){ return document.getElementById(i); };
 var fine = matchMedia('(pointer:fine)').matches;
 var cv = $('gl'), R = new THREE.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'});
@@ -370,7 +370,7 @@ function garage(cx,cz,w,d,h,open,label,col){
   if(open !== 'n') wallSeg(x0,z0,x1,z0,0,h,m); if(open !== 's') wallSeg(x0,z1,x1,z1,0,h,m);
   sol(x0-0.4,x1+0.4,z0-0.4,z1+0.4,h,h+0.5,sm(0x4a4d58,0.9,0));
   var sx = open === 'w' ? x0-0.4 : open === 'e' ? x1+0.4 : cx, sz = open === 'n' ? z0-0.4 : open === 's' ? z1+0.4 : cz;
-  sign(label, sx, h-0.9, sz, 8, 1.6, '#ffd23f', '#1a1a1a', (open === 'w' || open === 'e') ? Math.PI/2 : 0);
+  sign(label, sx, h-0.9, sz, 8, 1.6, '#ffd23f', '#1a1a1a', ({w:-Math.PI/2,e:Math.PI/2,n:Math.PI,s:0})[open]);
   sol(cx-2,cx+2,cz-1,cz+1,0,0.5,sm(0xf0b429,0.7,0.2));
   var tx = open === 'w' ? x1-2 : x0+2;
   for(var ti=0;ti<4;ti++){ var tm = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.35,10), sm(0x1b1b1f,0.9,0)); tm.position.set(tx, 0.2+ti*0.36, cz+d/2-2); tm.castShadow = true; scene.add(tm); }
@@ -379,9 +379,9 @@ function garage(cx,cz,w,d,h,open,label,col){
 function warehouse(cx,cz){
   var w = 26, d = 18, h = 9, x0 = cx-w/2, x1 = cx+w/2, z0 = cz-d/2, z1 = cz+d/2, m = sm(0x8a8f99,0.9,0);
   deco(cx,0.04,cz,w,0.08,d,sm(0x6e717a,1,0));
-  wallSeg(x0,z0,x0,z1,0,h,m); wallSeg(x0,z0,x1,z0,0,h,m); wallSeg(x0,z1,x1,z1,0,h,m); wallGap(x1,z0,x1,z1,0,h,m,cz,7);
+  wallSeg(x0,z0,x0,z1,0,h,m); wallSeg(x0,z0,x1,z0,0,h,m); wallSeg(x0,z1,x1,z1,0,h,m); wallSeg(x1,z0,x1,cz-6,0,h,m); wallSeg(x1,cz+6,x1,z1,0,h,m); wallSeg(x1,cz-6,x1,cz+6,6.4,h-6.4,m);
   sol(x0-0.4,x1+0.4,z0-0.4,z1+0.4,h,h+0.5,sm(0x555a66,0.9,0));
-  sign('СКЛАД', x1+0.35, h-1.6, cz, 8, 1.8, '#c0392b', '#ffffff', Math.PI/2);
+  sign('СКЛАД', x1+0.35, h-1.6, cz, 8, 1.8, '#c0392b', '#ffffff', Math.PI/2); rollDoor(x1,cz,12,6.4,true);
   for(var i=0;i<7;i++){ var ox = x0+4+(i%4)*3.4, oz = cz-6+Math.floor(i/4)*8; sol(ox,ox+2.4,oz,oz+2.4,0,2+(i%3)*0.8,sm([0xc58b4a,0xa87440,0xd9a05a][i%3],0.9,0)); }
   mlab(cx,cz,'СКЛАД');
 }
@@ -828,7 +828,7 @@ function spawnNPC(role,x,z){
 }
 function remN(n){ scene.remove(n.g); [peds,cops,enemies].forEach(function(a){ var i = a.indexOf(n); if(i >= 0) a.splice(i,1); }); }
 function addWanted(k){
-  S.wanted = Math.min(5, S.wanted + k); S.wt = 18;
+  S.wanted = Math.min(5, S.wanted + k); S.wt = 18; vib([50,40,50]);
   var a, p = {};
   while(cops.length < S.wanted*2){
     a = rr(0,6.28); spawnNPC('cop', P.x + Math.cos(a)*32, P.z + Math.sin(a)*32);
@@ -855,10 +855,10 @@ function hitN(n, d){
 }
 function hurtP(n){
   if(S.over) return;
-  var a = Math.min(S.ar, n); S.ar -= a; n -= a; S.hp -= n; S.vig = 0.9;
+  var a = Math.min(S.ar, n); S.ar -= a; n -= a; S.hp -= n; S.vig = 0.9; vib(Math.round(Math.min(150, 35 + n*3)));
   if(S.hp <= 0){
     S.hp = 0; S.over = true; playing = false; if(document.exitPointerLock) document.exitPointerLock();
-    showOv('ПОТРАЧЕНО', 'Вы пали на улицах Low-Poly Beach.\nНаличные: $' + S.money, 'Очнуться в больнице', respawn);
+    toast('ПОТРАЧЕНО'); vib([220,80,280]); setTimeout(function(){ respawn(); }, 700);
   }
 }
 function respawn(){
@@ -868,6 +868,14 @@ function respawn(){
 }
 
 // ---------- миссии ----------
+var VIB = true, vibT = 0; try{ VIB = localStorage.getItem('lpb_vib') !== '0'; }catch(e){}
+window.LPB_vibSet = function(v){ VIB = !!v; };
+function vib(p){ if(!VIB || !navigator.vibrate || document.hidden) return; try{ navigator.vibrate(p); }catch(e){} }
+function driveRumble(dt){
+  if(!VIB || !P.car || S.over || !playing){ return; }
+  var v = Math.abs(P.car.v || 0); if(v < 3){ vibT = 0; return; }
+  vibT -= dt; if(vibT <= 0){ vibT = Math.max(0.1, 0.24 - v*0.004); vib(Math.round(Math.min(22, 9 + v*0.3))); }
+}
 function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(function(){ e.classList.remove('show'); }, 2600); }
 var fp = false, fpo = {yaw:0,pitch:0}, MP = [], MC = [], RIV = [], menuOpen = true, firstPlay = true, modalOpen = false;
 function near(x,z){ return Math.hypot(P.x-x, P.z-z) < 6; }
@@ -903,8 +911,21 @@ function poseSeated(h){
   h.shL.rotation.x = -1.1; h.shR.rotation.x = -1.1; h.elL.rotation.x = -0.4; h.elR.rotation.x = -0.4; h.spine.rotation.x = 0.15; h.pelvis.position.y = 0.93;
 }
 function swimPose(h,ph){
-  h.shL.rotation.x = -2.7 + Math.sin(ph*1.4)*0.9; h.shR.rotation.x = -2.7 - Math.sin(ph*1.4)*0.9; h.elL.rotation.x = -0.3; h.elR.rotation.x = -0.3;
-  h.hipL.rotation.x = Math.sin(ph*2)*0.4; h.hipR.rotation.x = -Math.sin(ph*2)*0.4; h.kneeL.rotation.x = 0.2; h.kneeR.rotation.x = 0.2;
+  var aL = ph*0.55, aR = aL + Math.PI;
+  h.body.rotation.x = 1.38; h.body.rotation.z = Math.sin(ph*0.55)*0.1;
+  h.spine.rotation.set(0,0,0); h.head.rotation.set(-1.05,Math.sin(ph*0.55)*0.35,0);
+  h.shL.rotation.set(aL,0,-0.08); h.shR.rotation.set(aR,0,0.08);
+  h.elL.rotation.x = -0.12 - 0.55*Math.max(0,Math.sin(aL)); h.elR.rotation.x = -0.12 - 0.55*Math.max(0,Math.sin(aR));
+  h.hipL.rotation.set(Math.sin(ph*1.6)*0.32,0,0); h.hipR.rotation.set(-Math.sin(ph*1.6)*0.32,0,0);
+  h.kneeL.rotation.x = 0.18 + Math.max(0,-Math.sin(ph*1.6))*0.45; h.kneeR.rotation.x = 0.18 + Math.max(0,Math.sin(ph*1.6))*0.45;
+}
+function poseBanana(h){
+  h.pelvis.position.y = 0.93; h.pelvis.rotation.set(0,0,0);
+  h.hipL.rotation.set(-0.75,0,-0.32); h.hipR.rotation.set(-0.75,0,0.32);
+  h.kneeL.rotation.set(1.0,0,0); h.kneeR.rotation.set(1.0,0,0);
+  h.spine.rotation.set(0.18,0,0);
+  h.shL.rotation.set(-1.0,0,0.05); h.shR.rotation.set(-1.0,0,-0.05);
+  h.elL.rotation.set(-0.6,0,0); h.elR.rotation.set(-0.6,0,0);
 }
 function rideUpdate(c){
   if(c && c.bike){ pmg.visible = true; pmg.position.set(c.x, 0.05, c.z); pmg.rotation.set(0, c.yaw + Math.PI, 0); pm.body.rotation.x = 0; poseSeated(pm); pm.aim = false; pmg.updateMatrixWorld(true); }
@@ -997,7 +1018,8 @@ function startM(i, pre){
   say('МИРА', (pre ? pre + '||' : '') + d.s, 8);
 }
 function complete(){
-  var d = MS[M.i]; S.done[M.i] = true; S.money += d.rew; toast('Миссия выполнена: ' + d.title + ' +$' + d.rew);  if(d.clear){ S.wanted = 0; cops.slice().forEach(remN); }
+  var d = MS[M.i]; S.done[M.i] = true; S.money += d.rew; toast('Миссия выполнена: ' + d.title + ' +$' + d.rew);
+  if(d.clear){ S.wanted = 0; cops.slice().forEach(remN); }
   if(M.i < 8 && M.i === S.main) S.main = M.i + 1;
   if(M.i === 7){ victory(); return; }
   startM(Math.min(S.main, 7), 'БАНК::Награда $' + d.rew + '.');
@@ -1085,8 +1107,8 @@ function makeBoat(cx,cz,r,sp,ph){
   var g = new THREE.Group();
   bx(1.0,0.5,2.4,0,0.2,0,sm(0xf2f2f2,0.6,0),g); bx(0.9,0.3,1.0,0,0.5,-0.3,sm(0xe0463a,0.6,0),g); bx(0.7,0.12,0.12,0,0.75,-0.7,sm(0x333333,0.6,0),g);
   var ban = new THREE.Group(); ban.position.set(0,0.1,9);
-  var bb = new THREE.Mesh(new THREE.SphereGeometry(1,8,6), sm(0xffd23f,0.7,0)); bb.scale.set(0.8,0.55,3.4); bb.castShadow = true; ban.add(bb);
-  [0xff7a1a,0x2fa8e0,0xe0463a].forEach(function(c,i){ var h = human(c,1,false,{shirtType:0}); poseSeated(h); h.g.position.set(0,0.35,-1.6+i*1.5); h.g.rotation.y = Math.PI; ban.add(h.g); });
+  var bb = new THREE.Mesh(new THREE.SphereGeometry(1,8,6), sm(0xffd23f,0.7,0)); bb.scale.set(0.62,0.5,3.4); bb.castShadow = true; ban.add(bb);
+  [0xff7a1a,0x2fa8e0,0xe0463a].forEach(function(c,i){ var h = human(c,1,false,{shirtType:0}); poseBanana(h); h.g.position.set(0,-0.37,-1.6+i*1.5); h.g.rotation.y = Math.PI; ban.add(h.g); });
   g.add(ban); bx(0.05,0.05,8,0,0.3,4.5,sm(0x222222,0.9,0),g); scene.add(g);
   BOATS.push({g:g,cx:cx,cz:cz,r:r,sp:sp,a:ph,ban:ban});
 }
@@ -1100,7 +1122,7 @@ function populate(){
   [[-30,6,0xff4d4d],[60,6,0x3da5ff],[0,-60,0xffd23f]].forEach(function(c){ var k = addCar(c[0],c[1],0,c[2],false,'park'); k.max = 52; k.acc = 34; k.sport = true; });
   
 }
-function extras(dt){
+function extrasAnim(dt){
   STAT.forEach(function(n){
     var h = n.h, t = time*3 + n.ph, sn = Math.sin(t);
     if(n.kind === 'dance'){
@@ -1168,7 +1190,7 @@ function shoot(){
   var w = WEAP[S.wi];
   if(S.wi > 0 && S.ammo[S.wi] <= 0){ setWeap(0); return; }
   if(S.wi > 0) S.ammo[S.wi]--;
-  fireCd = w.rate; flash.visible = true; flT = 0.05; gun.position.y += 0.05;
+  fireCd = w.rate; flash.visible = true; flT = 0.05; gun.position.y += 0.05; vib(Math.round(14 + Math.min(0.6,w.rate)*35));
   var o = new THREE.Vector3(P.x, P.y + 1.3, P.z), base = new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), bestT = null, bestS = 0.9;
   [peds,cops,enemies,SPROX,ONLPROX].forEach(function(a){ a.forEach(function(n){
     var ddx = n.x - P.x, ddz = n.z - P.z, dl = Math.hypot(ddx, ddz); if(dl < 1 || dl > Math.min(60, w.range)) return;
@@ -1297,7 +1319,7 @@ var last = performance.now(), fpsT = 0, fpsN = 0, hudF = 0, lowQ = false, capOn 
 function frame(now){
   requestAnimationFrame(frame);
   if(window.__lpbEnd) return;
-  if(INT && INT.visible && !(P.car && P.car.g === INT.parent)) INT.visible = false;
+  if(FPCAB && FPCAB.visible && !(P.car && P.car.g === FPCAB.parent)) FPCAB.visible = false;
   var rd = now - rafLast; rafLast = now; if(rd > 0 && rd < 100) rafEma += (rd - rafEma)*0.05; capOn = rafEma < 10.5;
   var raw = (now-last)/1000; if(capOn && raw < 0.0125) return;
   var dt = Math.min(raw, 0.05); last = now;
@@ -1310,7 +1332,7 @@ function frame(now){
   }
   if(playing && !mapOpen){ try { preTown(dt); update(dt); } catch(e){ showErr(e); } }
   if(mapOpen) drawBig();
-  skyM.position.copy(cam.position); sunD.position.set(cam.position.x + SUNDIR.x*400, SUNDIR.y*400, cam.position.z + SUNDIR.z*400); sunD.lookAt(cam.position);
+  skyM.position.copy(cam.position); stars.position.copy(cam.position); sunD.position.set(cam.position.x + SUNDIR.x*400, SUNDIR.y*400, cam.position.z + SUNDIR.z*400); sunD.lookAt(cam.position);
   cloudG.position.set(cam.position.x, 0, cam.position.z); cloudG.rotation.y = now*0.00002;
   var slx = Math.round(P.x/4)*4, slz = Math.round(P.z/4)*4; dlt.position.set(slx + SUNDIR.x*120, SUNDIR.y*120, slz + SUNDIR.z*120); dlt.target.position.set(slx, 0, slz); dlt.target.updateMatrixWorld();
   SHF++; if(dlt.castShadow && SHF >= SHINT){ SHF = 0; R.shadowMap.needsUpdate = true; }
@@ -1328,7 +1350,7 @@ function update(dt){
     P.swim = P.x > 150 && !onPier && !(Math.abs(P.x-IS.x) < IS.h && Math.abs(P.z-IS.z) < IS.h);
     var sp = P.swim ? 4 : (keys.ShiftLeft ? 14 : 9.5);
     P.x += (-sy*fz + cy*rx)*sp*dt; P.z += (-cy*fz - sy*rx)*sp*dt;
-    var gy = P.swim ? -0.95 : groundAt(P.x, P.z, P.y);
+    var gy = P.swim ? -0.5 : groundAt(P.x, P.z, P.y);
     if(P.swim){ P.vy = 0; P.y += (gy - P.y)*Math.min(1, dt*6); }
     else { if((keys.Space || jumpHeld) && P.y <= gy + 0.001) P.vy = 10.5; P.vy -= 28*dt; P.y += P.vy*dt; if(P.y < gy){ P.y = gy; P.vy = 0; } }
     push(P, 0.5);
@@ -1337,7 +1359,7 @@ function update(dt){
     var dfa = Math.atan2(Math.sin(dyaw - P.face), Math.cos(dyaw - P.face)); P.face += dfa*Math.min(1, dt*12);
     pmg.visible = true; pmg.position.set(P.x, P.y, P.z); pmg.rotation.y = P.face;
     P.am = (P.am || 0) + ((mvg ? Math.min(1, sp/12) : 0) - (P.am || 0))*Math.min(1, dt*10); P.ph += dt*(7 + sp*0.35);
-    pm.aim = fireHeld && S.wi > 0; animH(pm, P.ph, P.am); pm.body.rotation.x = P.swim ? 0.3 : 0; if(P.swim){ swimPose(pm, P.ph); if(!P.wasSwim) parts({x:P.x,y:0,z:P.z},0xbfe6ff,14); } P.wasSwim = P.swim;
+    pm.aim = fireHeld && S.wi > 0; animH(pm, P.ph, P.am); pm.body.rotation.x = P.swim ? 0.3 : 0; if(P.swim){ swimPose(pm, P.ph); if(!P.wasSwim) parts({x:P.x,y:0,z:P.z},0xbfe6ff,14); } if(P.wasSwim && !P.swim){ pm.head.rotation.set(0,0,0); pm.body.rotation.z = 0; } P.wasSwim = P.swim;
     gun.position.y += (-0.03 - gun.position.y)*Math.min(1, dt*18);
     // камера от 3-го лица через плечо
     P.pitch = Math.max(-0.9, Math.min(0.7, P.pitch));
@@ -1446,7 +1468,7 @@ function update(dt){
   S.ar = Math.min(50, S.ar);
   var d = MS[M.i]; if(d.up(dt)) complete();
   if(M.mk) M.mk.rotation.y += dt;
-  sayTick(dt); extras(dt); try{ town(dt); }catch(e){ townOff = true; showErr(e); }
+  sayTick(dt); extrasAnim(dt); try{ town(dt); }catch(e){ townOff = true; showErr(e); }
   if(S.stT > 0){ S.stT -= dt; if(S.stT <= 0) $('sty').textContent = ''; }
   for(i=DEAD.length-1;i>=0;i--){
     var dd = DEAD[i], dgp = dd.h.g;
@@ -1479,7 +1501,7 @@ var HR = 9, DOORS = [], COOKS = [], robbed = {}, townOff = false, lastClk = '';
 var clk = document.createElement('div'); clk.style.cssText = 'font-size:15px;color:#ffd23f'; $('tr').appendChild(clk);
 var hemi = scene.children.filter(function(o){ return o.isHemisphereLight; })[0];
 var nCol = new THREE.Color(0x0a1030).convertSRGBToLinear(), dCol = new THREE.Color(0xc4e4ff).convertSRGBToLinear();
-function per(){ return HR < 5 ? 'ночь' : HR < 11 ? 'утро' : HR < 17 ? 'день' : HR < 21 ? 'вечер' : 'ночь'; }
+function per(){ return HR < 4.5 ? 'ночь' : HR < 7 ? 'рассвет' : HR < 11 ? 'утро' : HR < 17 ? 'день' : HR < 18.5 ? 'вечер' : HR < 20.5 ? 'закат' : 'ночь'; }
 ACT.eat = function(){ S.hp = Math.min(100, S.hp + 25); HR = (HR + 0.4) % 24; toast('Вкусно! +25 здоровья'); };
 ACT.feast = function(){ S.hp = 100; HR = (HR + 1) % 24; toast('Плотный обед: здоровье полное'); };
 ACT.rob = function(){ if(robbed.s){ toast('Касса уже пуста'); return; } robbed.s = 1; var g = 250 + Math.floor(Math.random()*350); S.money += g; addWanted(2); toast('Ограбление! +$' + g + ', розыск ★★'); setTimeout(function(){ robbed.s = 0; }, 120000); };
@@ -1546,12 +1568,62 @@ function buildTown(){
   addInter(cx,0,c.z0+3.6+1.8,3,'поговорить: дед Борис',talk('home',function(){ return HR < 11 ? 'Утро доброе! Чай будешь?' : HR < 20 ? 'Заходи, гостем будешь.' : 'Поздно уже, ложись спать.'; }));
   addInter(cx-4.5,0,c.z0+2.4,2.8,'спать (кровать)',ACT.sleep);
 }
+
+var KF = [
+ [0,0x02040e,0x070b1f,0x1a2550,0x0c1020,0x8aa4ff,0.55,0.35],
+ [4.5,0x03061a,0x0b1233,0x1a2550,0x0c1020,0x8aa4ff,0.5,0.34],
+ [5.5,0x1a1c4a,0x3b3d78,0x4a4f90,0x2a2a45,0x9aa0ff,0.55,0.4],
+ [6.3,0x4a6ac0,0xff9a70,0xffb090,0x6a5a58,0xffa060,1.1,0.55],
+ [7.5,0x5a95e8,0xbfdcff,0xd0e4ff,0x7c8a58,0xfff0d0,1.9,0.8],
+ [9,0x3f86e6,0xc4e4ff,0xd4eaff,0x7c8a58,0xfff4dc,2.2,0.95],
+ [12,0x2f7fe0,0xc4e4ff,0xd4eaff,0x7c8a58,0xfff1cf,2.4,1.0],
+ [16,0x3f86e6,0xc4e4ff,0xd4eaff,0x7c8a58,0xfff1cf,2.3,1.0],
+ [17.8,0x4a7ad0,0xffd9a0,0xffe0b8,0x7c7a4a,0xffc070,1.7,0.75],
+ [18.8,0x3a3a8a,0xff7a4a,0xffa070,0x5a4a50,0xff7a40,1.0,0.55],
+ [19.6,0x1c1a4a,0x7a3a6a,0x7a5a9a,0x302a45,0xb06a9a,0.5,0.4],
+ [20.6,0x0a0c2a,0x2a2a5a,0x303a70,0x1a1a30,0x7a8aff,0.5,0.36],
+ [22,0x03061a,0x0a1030,0x1a2550,0x0c1020,0x8aa4ff,0.55,0.35],
+ [24,0x02040e,0x070b1f,0x1a2550,0x0c1020,0x8aa4ff,0.55,0.35]
+];
+var SKT = 0, NIGHT = 0, kfA = new THREE.Color(), kfB = new THREE.Color(), kfO = [0,1,2,3,4].map(function(){ return new THREE.Color(); });
+var stars = (function(){ var n = 280, p = new Float32Array(n*3), i, u, v, r = 420; for(i = 0; i < n; i++){ u = Math.random()*6.2832; v = 0.12 + 0.88*Math.random(); var s = Math.sqrt(1 - v*v); p[i*3] = r*Math.cos(u)*s; p[i*3+1] = r*v; p[i*3+2] = r*Math.sin(u)*s; }
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  var m = new THREE.PointsMaterial({color:0xffffff,size:2.4,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});
+  var o = new THREE.Points(g,m); o.renderOrder = -1.6; o.frustumCulled = false; scene.add(o); return o; })();
+var carHL = new THREE.SpotLight(0xfff1cc,0,70,0.6,0.5,1); carHL.position.set(0,-50,0); scene.add(carHL, carHL.target);
+function nightAmt(h){ var x; if(h >= 20.6 || h < 4.8) x = 1; else if(h >= 19.2) x = (h-19.2)/1.4; else if(h >= 4.8 && h < 6.2) x = 1-(h-4.8)/1.4; else x = 0; return x*x*(3-2*x); }
+function skyCycle(dt){
+  var h = HR, i = 0, t, q, k, A, B2;
+  while(i < KF.length-2 && h >= KF[i+1][0]) i++;
+  A = KF[i]; B2 = KF[i+1]; t = Math.max(0, Math.min(1, (h-A[0])/(B2[0]-A[0])));
+  for(k = 0; k < 5; k++){ kfA.setHex(A[k+1]); kfB.setHex(B2[k+1]); kfO[k].copy(kfA).lerp(kfB,t); }
+  var sunI = A[6] + (B2[6]-A[6])*t, hemI = A[7] + (B2[7]-A[7])*t;
+  NIGHT = nightAmt(h); window.__N = NIGHT;
+  var a;
+  if(h >= 6 && h < 19.6){ a = (h-6)/13.6*Math.PI; } else { a = ((h < 6 ? h+24 : h) - 19.6)/10.4*Math.PI; }
+  SUNDIR.set(Math.cos(a)*0.9, Math.max(0.1, Math.sin(a)*0.88 + 0.06), 0.3).normalize();
+  var swk = Math.min(1, Math.min(Math.abs(h-19.6), Math.abs(h-6.0))/0.6); sunI *= 0.3 + 0.7*swk;
+  dlt.intensity = sunI; dlt.color.copy(kfO[4]).convertSRGBToLinear();
+  if(hemi){ hemi.intensity = hemI; hemi.color.copy(kfO[2]).convertSRGBToLinear(); hemi.groundColor.copy(kfO[3]).convertSRGBToLinear(); }
+  scene.fog.color.copy(kfO[1]).convertSRGBToLinear(); if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color);
+  var moon = !(h >= 6 && h < 19.6);
+  sunD.material.color.copy(moon ? kfA.setHex(0xdfe8ff) : kfO[4]).convertSRGBToLinear(); sunD.scale.setScalar(moon ? 0.55 : 1 + 0.5*Math.max(0,1-SUNDIR.y*1.6));
+  stars.material.opacity = NIGHT*0.95;
+  q = 1 - NIGHT*0.75; cloudM.color.copy(kfO[1]).lerp(kfA.setHex(0xf2f8ff),0.55).multiplyScalar(q).convertSRGBToLinear();
+  if(!lampH.material.emissive) lampH.material.emissive = new THREE.Color(); lampH.material.emissive.setHex(0xffe49a); lampH.material.emissiveIntensity = NIGHT*1.4;
+  if(GLASS.emissive){ GLASS.emissive.setHex(0xffd98a); GLASS.emissiveIntensity = NIGHT*0.45; }
+  SKT -= dt; if(SKT <= 0){ SKT = 0.25;
+    var gr = skG.createLinearGradient(0,0,0,256), z = kfO[0], hr = kfO[1], mid = kfA.copy(z).lerp(hr,0.55);
+    gr.addColorStop(0,'#'+z.getHexString()); gr.addColorStop(0.38,'#'+mid.getHexString()); gr.addColorStop(0.49,'#'+hr.getHexString()); gr.addColorStop(0.5,'#'+hr.getHexString()); gr.addColorStop(1,'#'+hr.getHexString());
+    skG.fillStyle = gr; skG.fillRect(0,0,4,256); skTex.needsUpdate = true; }
+  var pc = P.car;
+  if(pc && !pc.boat && !pc.bike && NIGHT > 0.05){ var ff = fwd(pc); carHL.position.set(pc.x + ff[0]*2.2, 1.0, pc.z + ff[1]*2.2); carHL.target.position.set(pc.x + ff[0]*30, 0, pc.z + ff[1]*30); carHL.target.updateMatrixWorld(); carHL.intensity = 4.5*NIGHT; }
+  else carHL.intensity = 0;
+}
 function town(dt){
   if(townOff) return;
   HR = (HR + dt*0.05) % 24;
-  var f = Math.max(0.12, Math.sin((HR-6)/12*Math.PI));
-  dlt.intensity = 2.4*f; if(hemi) hemi.intensity = 0.3 + 0.7*f;
-  scene.fog.color.copy(nCol).lerp(dCol,f); if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color);
+  skyCycle(dt);
   var s = '🕒 ' + ('0'+(HR|0)).slice(-2) + ':' + ('0'+((HR%1)*60|0)).slice(-2) + ' · ' + per(); if(s !== lastClk){ clk.textContent = s; lastClk = s; }
   if(window.__clubDoor && DOORS.indexOf(window.__clubDoor) < 0) DOORS.push(window.__clubDoor);
   DOORS.forEach(function(d){
@@ -1637,13 +1709,16 @@ function mart(){
 }
 function buildTown2(){ hosp(); church(); bank(); pizzeria(); mart(); }
 respawn = function(){
-  S.hp = 35; S.ar = 0; S.over = false; S.wanted = 0; cops.slice().forEach(remN); P.car = null; startM(M.i);
+  var fee = Math.min(200, S.money); S.money -= fee;
+  S.hp = 100; S.ar = 0; S.over = false; S.wanted = 0; S.wt = 0; cops.slice().forEach(remN);
+  cars.slice().filter(function(k){ return k.mode === 'chase'; }).forEach(function(k){ scene.remove(k.g); cars.splice(cars.indexOf(k),1); });
+  P.car = null; startM(M.i);
   if(HOSP){ P.x = HOSP.x; P.z = HOSP.z; P.y = 0; P.vy = 0; } $('ov').style.display = 'none'; playing = true; if(fine && cv.requestPointerLock) cv.requestPointerLock();
-  toast('Ты очнулся в больнице. Поговори с врачом: лечение −$200');
+  toast('Тебя откачали в больнице: −$' + fee + ', розыск снят');
 };
 var cH0 = carHurt;
 carHurt = function(c,n){
-  var inside = P.car === c; cH0(c,n); if(!c.g || c.hp <= 0) return;
+  var inside = P.car === c; cH0(c,n); if(c.hp <= 0 && Math.hypot(P.x-c.x,P.z-c.z) < 25) vib([140,40,220]); else if(inside && n >= 2) vib(Math.round(Math.min(160, 25 + n*4))); if(!c.g || c.hp <= 0) return;
   c.g.scale.y = Math.max(0.82, c.g.scale.y - n/500); c.g.scale.x = Math.max(0.9, c.g.scale.x - n/900); c.burn = c.hp < 35;
   if(inside && n >= 8){ hurtP(Math.round(n*0.4)); if(time - lastHit > 1.5){ lastHit = time; toast(n >= 25 ? 'СЕРЬЁЗНОЕ ДТП!' : 'ДТП'); } }
 };
@@ -1659,7 +1734,7 @@ var IS = {x:385,z:0,h:26}, LPOS = [], POOL = [], BANS = [], lpT = 0, warned = fa
 (function(){ for(var i = 0; i < 3; i++){ var pl = new THREE.PointLight(0xfff0d0,0,18); pl.position.set(0,-50,0); scene.add(pl); POOL.push(pl); } })();
 function lightPool(){ lpT -= 0.016; if(lpT > 0) return; lpT = 0.3;
   var s = LPOS.map(function(p){ return [Math.hypot(P.x-p[0],(P.y-p[1])*1.5,P.z-p[2]), p]; }).sort(function(a,b){ return a[0]-b[0]; });
-  POOL.forEach(function(L,i){ var e = s[i]; if(e && e[0] < 30){ L.position.set(e[1][0],e[1][1],e[1][2]); L.intensity = 1.3; } else L.intensity = 0; }); }
+  POOL.forEach(function(L,i){ var e = s[i]; if(e && e[0] < 30){ L.position.set(e[1][0],e[1][1],e[1][2]); L.intensity = 1.3 + 1.4*(window.__N||0); } else L.intensity = 0; }); }
 // кнопки: бег и телепорт по местам
 (function(){ var row = $('btns').firstElementChild, b1 = document.createElement('button'), b2 = document.createElement('button');
   b1.id = 'bsp'; b1.textContent = 'Бег'; b2.id = 'btp'; b2.textContent = 'Места'; row.appendChild(b1); row.appendChild(b2);
@@ -1696,8 +1771,8 @@ function mkBoat(x,z,col){
   bx(2.2,0.7,5.2,0,0.15,0,wm,g); bx(1.5,0.6,1.6,0,0.15,-3.0,wm,g); bx(2.3,0.12,5.3,0,0.5,0,cm,g); bx(1.4,0.3,0.6,0,0.7,0.9,cm,g); bx(1.4,0.3,0.6,0,0.7,-0.2,cm,g);
   w = bx(1.7,0.6,0.08,0,1.05,-1.2,GLASS,g); w.rotation.x = -0.5; bx(0.5,1.1,0.7,0,0.6,2.8,sm(0x222222,0.7,0),g);
   k.lo = 151.5; k.hi = 440; k.zl = 240; k.max = 34; k.acc = 24; k.rad = 2.2; k.boat = true;
-  var ban = new THREE.Group(), bb = new THREE.Mesh(new THREE.SphereGeometry(1,8,6), sm(0xffd23f,0.7,0)); bb.scale.set(0.8,0.55,3.4); bb.castShadow = true; ban.add(bb);
-  [0xff7a1a,0x2fa8e0,0xe0463a].forEach(function(cc,i){ var h = human(cc,1,false,{shirtType:0}); poseSeated(h); h.g.position.set(0,0.35,-1.6+i*1.5); h.g.rotation.y = Math.PI; ban.add(h.g); });
+  var ban = new THREE.Group(), bb = new THREE.Mesh(new THREE.SphereGeometry(1,8,6), sm(0xffd23f,0.7,0)); bb.scale.set(0.62,0.5,3.4); bb.castShadow = true; ban.add(bb);
+  [0xff7a1a,0x2fa8e0,0xe0463a].forEach(function(cc,i){ var h = human(cc,1,false,{shirtType:0}); poseBanana(h); h.g.position.set(0,-0.37,-1.6+i*1.5); h.g.rotation.y = Math.PI; ban.add(h.g); });
   scene.add(ban); ban.position.set(x-9.5,0,z); ban.rotation.y = k.yaw; k.ban = ban; BANS.push(k); return k;
 }
 // остров банды АКАБОС
@@ -1736,7 +1811,7 @@ town = function(dt){
 };
 
 // ===== ЧАСТЬ 4: город с дверями и NPC, гаражные ворота, склад, поломки машин, банан за $50 =====
-var CGRP = [], ROLL = [], RIDE = null, BUYPOS = [0,0];
+var CGRP = [], RIDE = null, BUYPOS = [0,0];
 var TCOL = {hosp:0xf4f7fb,police:0x4a6fa5,fire:0xe0463a,mall:0xffd36b,school:0xf0b429,bank:0xe9e4d4,hotel:0x6ab7d9,cafe:0xff9a8b,shop:0x7ddc4a,church:0xf2eee0,gas:0xe8e8e8,salon:0xb06cff};
 var WCOL = [0xf4b6a0,0xf7d794,0x9ad1d4,0xb8e08a,0xe6a8d7,0xf2f2f2,0xc9b6ff,0xffb877], RCOL = [0xc4553a,0x8a3b2e,0x394a5c,0x2e8fa0,0x7a4f2a,0x5a4a8a];
 var CTYPES = ['tower','home','pizza','tower','mart','home','cafe','tower','shop','home','tower','cafe'];
@@ -1785,7 +1860,20 @@ var INT = {
    sol(cx-1.6,cx+1.6,c.z0+0.8,c.z0+1.6,0,1.1,sm(0xffffff,0.8,0)); deco(cx,2.9,c.z0+0.4,3,3,0.1,bm(0x7a5cff)); man(cx,c.z0+3,0,0x1a1a1a,1); addInter(cx,0,c.z0+4.2,3.4,'отец Михаил',talk('priest')); },
  gas:function(c,cx,cz){ sol(cx-2,cx+2,c.z0+3.5,c.z0+4.4,0,1.1,sm(0xd32f2f,0.8,0)); sol(c.x0+0.5,c.x0+1.3,c.z0+1,c.z1-3,0,2,sm(0x3d6ea8,0.8,0)); man(cx,c.z0+2.2,0,0xd32f2f,2); addInter(cx,0,c.z0+5.8,3.4,'кассир АЗС',talk('mart'));
    var px = c.x1+3.6; deco(px,4.4,cz,6,0.5,9,sm(0xd32f2f,0.8,0)); [-2,2].forEach(function(o){ sol(px-0.5,px+0.5,cz+o-0.5,cz+o+0.5,0,1.6,sm(0xe0463a,0.7,0)); }); [-3,3].forEach(function(o){ deco(px+o*0.8,2.2,cz-4,0.25,4.4,0.25,sm(0x555555,0.6,0.3)); }); },
- fire:function(c,cx,cz){ sol(cx-4.5,cx+0.5,c.z0+1.5,c.z0+6.5,0,2.4,sm(0xd32f2f,0.7,0.1)); deco(cx-2,2.6,c.z0+4,3,0.3,5,sm(0xdddddd,0.6,0.4)); man(cx+4,c.z0+3,0,0xd32f2f,1); addInter(cx+4,0,c.z0+5.2,3.2,'пожарный Игорь',talk('fire')); },
+ fire:function(c,cx,cz){
+  var red = sm(0xd32f2f,0.6,0.15), wht = sm(0xf4f4f4,0.6,0.1), dk = sm(0x1b1b1f,0.9,0), mt = sm(0xb9bec8,0.4,0.6);
+  function truck(tx,len,col){ var za = c.z1-1.2-len, zb = c.z1-1.2, zc = (za+zb)/2;
+    sol(tx-1.2,tx+1.2,za,zb,0,1.6,col); sol(tx-1.2,tx+1.2,zb-2.1,zb,1.6,2.9,col);
+    deco(tx,2.4,zb+0.03,2.0,0.9,0.06,GLASS); deco(tx-1.22,1.1,zc,0.04,0.25,len,wht); deco(tx+1.22,1.1,zc,0.04,0.25,len,wht);
+    deco(tx,0.75,zb+0.1,2.6,0.4,0.2,mt); deco(tx-0.5,3.0,zb-1,0.8,0.18,0.4,bm(0xff2020)); deco(tx+0.5,3.0,zb-1,0.8,0.18,0.4,bm(0x2040ff));
+    [[-1.3,zb-1.6],[1.3,zb-1.6],[-1.3,za+1.4],[1.3,za+1.4]].forEach(function(w){ deco(tx+w[0],0.5,w[1],0.4,1.0,1.0,dk); });
+    return zc; }
+  var zc = truck(cx-3.7,6.4,red);
+  deco(cx-3.7,2.0,zc-0.9,1.7,0.2,4.2,mt); deco(cx-4.15,2.2,zc-0.9,0.1,0.2,4.2,mt); deco(cx-3.25,2.2,zc-0.9,0.1,0.2,4.2,mt);
+  truck(cx+3.7,4.4,sm(0xff6a3d,0.6,0.15));
+  sol(cx-1.6,cx+1.6,c.z0+0.5,c.z0+1.1,0,1.5,dk); deco(cx,1.0,c.z0+1.15,3,0.9,0.1,sm(0xd32f2f,0.7,0)); deco(cx+5.5,2.6,c.z0+1.6,0.2,5.2,0.2,mt);
+  man(cx,c.z0+2.3,0,0xd32f2f,1); addInter(cx,0,c.z0+4,3.4,'пожарный Игорь',talk('fire')); },
+
  school:function(c,cx,cz){ [0,1,2].forEach(function(r){ [-3,0,3].forEach(function(o){ sol(cx+o-0.6,cx+o+0.6,c.z0+5+r*1.6,c.z0+5.7+r*1.6,0,0.8,sm(0xb4783c,0.8,0)); }); }); deco(cx,2.2,c.z0+0.4,6,1.6,0.1,sm(0x1b5e20,0.9,0)); man(cx,c.z0+2.2,0,0x8a5a2b,2); addInter(cx,0,c.z0+3.6,3.2,'учитель Анна',talk('teach')); },
  mall:function(c,cx,cz){ [-1,1].forEach(function(s){ sol(cx+s*4-1.2,cx+s*4+1.2,c.z0+1.2,c.z1-4,0,1.8,sm(0xff7ab6,0.8,0)); }); man(cx-2,c.z1-3.2,Math.PI,0xffd23f,0); man(cx+2,c.z1-3.2,Math.PI,0x4fd8ff,3); addInter(cx,0,c.z1-4.6,3.4,'продавец Витя',talk('mallk')); },
  salon:function(c,cx,cz){ [[-3,0xff4d4d],[3,0xffd23f]].forEach(function(o){ var g = makeCar(o[1],false); g.position.set(cx+o[0],0.1,cz-1); g.rotation.y = 0.4*(o[0] < 0 ? 1 : -1); });
@@ -1821,11 +1909,13 @@ var town2 = town;
 town = function(dt){
   town2(dt); if(townOff) return;
   CGRP.forEach(function(e){ e.g.visible = Math.hypot(P.x-e.x,P.z-e.z) < 115; });
-  ROLL.forEach(function(r){ var t = Math.hypot(P.x-r.x,P.z-r.z) < 11 ? 1 : 0, ph, i = BX.indexOf(r.hb); r.o += (t-r.o)*Math.min(1,dt*3); ph = Math.max(0.1, r.h*(1-r.o*0.95)); r.m.scale.y = ph; r.m.position.y = r.h - ph/2; if(r.o > 0.6 && i >= 0) BX.splice(i,1); else if(r.o <= 0.6 && i < 0) BX.push(r.hb); });
+  ROLL.forEach(function(r){ var t = Math.hypot(P.x-r.x,P.z-r.z) < 13 ? 1 : 0, ph, i = BX.indexOf(r.hb); r.o += (t-r.o)*Math.min(1,dt*3); ph = Math.max(0.1, r.h*(1-r.o*0.95)); r.m.scale.y = ph; r.m.position.y = r.h - ph/2; if(r.o > 0.6 && i >= 0) BX.splice(i,1); else if(r.o <= 0.6 && i < 0) BX.push(r.hb); });
   cars.forEach(function(c){ if(c.hp > 0 && c.hp < 110 && !c.burn && Math.hypot(c.x-P.x,c.z-P.z) < 80 && Math.random() < dt*5) parts({x:c.x,y:1.5,z:c.z}, 0x555555, 2); });
   if(RIDE){ var r = RIDE, k = r.k, b = k.ban; r.t += dt; r.a += 0.2*dt; k.x = 200 + Math.cos(r.a)*45; k.z = Math.sin(r.a)*45; k.yaw = Math.atan2(Math.sin(r.a),-Math.cos(r.a)); k.v = 0;
-    P.car = null; P.x = b.position.x; P.z = b.position.z; P.y = 0.5; P.vy = 0;
-    if(r.t > 33){ scene.remove(k.g); cars.splice(cars.indexOf(k),1); RIDE = null; P.x = 146; P.z = 0; P.y = 0; toast('Поездка окончена!'); } }
+    var yb = b.rotation.y, sn = Math.sin(yb), cs = Math.cos(yb);
+    P.car = null; P.x = b.position.x + sn*2.9; P.z = b.position.z + cs*2.9; P.y = b.position.y - 0.37; P.vy = 0; P.swim = false;
+    pmg.visible = !fp; pmg.position.set(P.x,P.y,P.z); pmg.rotation.set(0,yb+Math.PI,Math.sin(time*2.2)*0.04); poseBanana(pm); pm.body.rotation.set(0,0,0); pm.head.rotation.set(0,0,0); pm.aim = false; pmg.updateMatrixWorld(true);
+    if(r.t > 33){ scene.remove(k.g); cars.splice(cars.indexOf(k),1); RIDE = null; P.x = 146; P.z = 0; P.y = 0; pmg.rotation.z = 0; pm.head.rotation.set(0,0,0); pm.body.rotation.set(0,0,0); toast('Поездка окончена!'); } }
 };
 function buildTown4(){
   GZ = freeRow(); garage(105,GZ,20,16,7,'w','ГАРАЖ',0xd9a05a); beachBar(GZ);
@@ -1835,6 +1925,7 @@ function buildTown4(){
   [-140,-168,-196,-224].forEach(function(x){ deco(x,0.05,0,8.5,0.06,196,asph); });
   [-154,-182,-210].forEach(function(x){ BL.forEach(function(z){ if(!used[x+'_'+z]) CITY.push({px:x,pz:z,t:undefined,ph:null}); }); });
   cityBuild2(); akCrate(); shelter();
+  rollDoor(95,GZ,16,7,true); rollDoor(-97,-42,14,6,true);
   man(-97,53,Math.PI/2,0x8a8f99,1); addInter(-97,0,54.5,3.6,'грузчик Ян (подработка)',talk('work'));
 }
 
@@ -1887,6 +1978,7 @@ INT.home = function(c,cx,cz){ sol(cx-6,cx-4,c.z0+0.6,c.z0+4.2,0,0.6,sm(0x7a4f2a,
 INT.gas = function(c,cx,cz){ sol(cx-2,cx+2,c.z0+4.6,c.z0+5.4,0,1.1,sm(0xd32f2f,0.8,0)); sol(c.x0+0.6,c.x0+1.4,c.z0+1,c.z1-3,0,2,sm(0x3d6ea8,0.8,0)); man(cx,c.z0+3.4,0,0xd32f2f,2); addInter(cx,0,c.z0+6.4,3.4,'кассир АЗС',talk('mart')); };
 // пол за полом: перекрытия с шахтой лифта
 function slabs(R,y,x0,x1,z0,z1,holes,c){
+  x0 += 0.12; x1 -= 0.12; z0 += 0.12; z1 -= 0.12; /* внутрь стен: иначе грани перекрытий совпадают со стеной и мерцают (z-fighting) */
   var xs = [x0,x1], i; holes.forEach(function(h){ xs.push(h.x0,h.x1); }); xs.sort(function(a,b){ return a-b; });
   for(i = 0; i < xs.length-1; i++){ var a = xs[i], b = xs[i+1], m = (a+b)/2, h = holes.filter(function(q){ return m > q.x0 && m < q.x1; })[0]; if(b-a < 0.01) continue;
     (h ? [[z0,h.z0],[h.z1,z1]] : [[z0,z1]]).forEach(function(z){ if(z[1]-z[0] < 0.01) return; R.box(a,b,y-0.4,y,z[0],z[1],c); R.bx.push({x0:a,x1:b,z0:z[0],z1:z[1],y0:y-0.4,h:y}); R.pf.push({x0:a,x1:b,z0:z[0],z1:z[1],top:y}); }); } }
@@ -1935,13 +2027,14 @@ function mkTower(cx,cz,t,N,hs,W,D){
     INT[t]({x0:x0,x1:x1,z0:z0,z1:z1},cx,cz); R.clip = null;
     tw.lift = N > 1 ? mkLift(R,tw,x0,x1,z0,z1,N) : null; for(k = 1; k < N; k++) floorStuff(R,t,k,cx,cz,x0,x1,z0,z1); for(k = 0; k < N; k++) LPOS.push([cx,FH*k+2.6,cz]);
     wallM(R,M,x0,x1,0,H,z0,z0+0.5,tx); wallM(R,M,x0,x0+0.5,0,H,z0+0.5,z1-0.5,tx); wallM(R,M,x1-0.5,x1,0,H,z0+0.5,z1-0.5,tx);
-    wallM(R,M,x0,cx-1,0,H,z1-0.5,z1,tx); wallM(R,M,cx+1,x1,0,H,z1-0.5,z1,tx); wallM(R,M,cx-1,cx+1,3.2,H,z1-0.5,z1,tx);
+    if(t === 'fire'){ [[x0,cx-6],[cx-1.4,cx-1],[cx+1,cx+1.4],[cx+6,x1]].forEach(function(s){ wallM(R,M,s[0],s[1],0,H,z1-0.5,z1,tx); }); [[cx-6,cx-1.4,3.5],[cx-1,cx+1,3.2],[cx+1.4,cx+6,3.5]].forEach(function(s){ wallM(R,M,s[0],s[1],s[2],H,z1-0.5,z1,tx); }); }
+    else { wallM(R,M,x0,cx-1,0,H,z1-0.5,z1,tx); wallM(R,M,cx+1,x1,0,H,z1-0.5,z1,tx); wallM(R,M,cx-1,cx+1,3.2,H,z1-0.5,z1,tx); }
     R.box(cx-1.18,cx-1,0,3.42,z1-0.55,z1+0.08,dk); R.box(cx+1,cx+1.18,0,3.42,z1-0.55,z1+0.08,dk); R.box(cx-1.18,cx+1.18,3.2,3.42,z1-0.55,z1+0.08,dk);
     var g = new THREE.Group(), lf = new THREE.Mesh(CUBE,sm(0x6b4226,0.8,0)), gl = new THREE.Mesh(CUBE,GLASS), hd = new THREE.Mesh(CUBE,sm(0xf0c040,0.4,0.6));
     g.position.set(cx-1,0,z1-0.25); lf.scale.set(1.96,3.18,0.36); lf.position.set(0.98,1.59,0); gl.scale.set(0.9,1.1,0.4); gl.position.set(0.98,2.1,0); hd.scale.set(0.12,0.12,0.5); hd.position.set(1.75,1.5,0); g.add(lf); g.add(gl); g.add(hd); scene.add(g);
-    var hb = {x0:cx-1,x1:cx+1,z0:z1-0.5,z1:z1,y0:0,h:3.2}; BX.push(hb); DOORS.push({g:g,hb:hb,x:cx,z:z1});
+    var hb = {x0:cx-1,x1:cx+1,z0:z1-0.5,z1:z1,y0:0,h:3.2}; BX.push(hb); DOORS.push({g:g,hb:hb,x:cx,z:z1}); if(t === 'fire'){ rollDoor(cx-3.7,z1-0.25,4.6,3.5,false); rollDoor(cx+3.7,z1-0.25,4.6,3.5,false); }
     sign(NAMES[t],cx,4.9,z1+0.12,6.4,1.3,ch ? '#ffffff' : '#ffd23f','#1a1a1a',0);
-    if(!tx && !ch) windows(R,N,cx,cz,x0,x1,z0,z1,t === 'villa' ? [-9,-5.5,5.5,9] : undefined); extras(R,t,cx,cz,x0,x1,z0,z1,H);
+    if(!tx && !ch) windows(R,N,cx,cz,x0,x1,z0,z1,t === 'villa' ? [-9,-5.5,5.5,9] : t === 'fire' ? [] : undefined); extras(R,t,cx,cz,x0,x1,z0,z1,H);
     if(t === 'hosp'){ R.box(cx-0.5,cx+0.5,6.2,8.8,z1,z1+0.12,red); R.box(cx-1.3,cx+1.3,7.1,7.9,z1,z1+0.12,red); if(!HOSP) HOSP = {x:cx-3.4,z:z0+4.6}; }
     if(ch){
       var yb = H+0.2, yt = H+4.4, rc = cl(0x8a3b2e), cr = cl(0xf2eee0), gd = cl(0xf0c040);
@@ -1996,14 +2089,15 @@ function villaYard(R,cx,cz,x0,x1,z0,z1,H){
   R.box(cx-3,cx+3,0.02,0.07,z1,fz,cl(0x9a9a9a)); R.box(cx-13,cx-4,0.02,0.12,z1+4,z1+11,cl(0x3aa8e0)); R.box(cx-13.4,cx-3.6,0,0.08,z1+3.6,z1+11.4,cl(0xe8e0d0));
   [8,12].forEach(function(o){ R.box(cx+o-0.25,cx+o+0.25,0,5,z1+3,z1+3.5,cl(0x7a5230)); R.box(cx+o-1.6,cx+o+1.6,5,6.4,z1+2.2,z1+4.3,cl(0x3fae3a)); });
   function f(a0,a1,b0,b1,h){ R.box(a0,a1,0,h,b0,b1,fc); R.bx.push({x0:a0,x1:a1,z0:b0,z1:b1,y0:0,h:h}); }
-  f(x0-4,cx-3,fz,fz+0.2,1.8); f(cx+3,x1+4,fz,fz+0.2,1.8); f(x0-4,x0-3.8,z0-1,fz,1.8); f(x1+3.8,x1+4,z0-1,fz,1.8);  R.box(cx-3.3,cx-2.7,0,2.6,fz-0.2,fz+0.4,wt); R.box(cx+2.7,cx+3.3,0,2.6,fz-0.2,fz+0.4,wt); f(cx-8,cx-5.5,fz-2.5,fz-0.2,2.6);
+  f(x0-4,cx-3,fz,fz+0.2,1.8); f(cx+3,x1+4,fz,fz+0.2,1.8); f(x0-4,x0-3.8,z0-1,fz,1.8); f(x1+3.8,x1+4,z0-1,fz,1.8);
+  R.box(cx-3.3,cx-2.7,0,2.6,fz-0.2,fz+0.4,wt); R.box(cx+2.7,cx+3.3,0,2.6,fz-0.2,fz+0.4,wt); f(cx-8,cx-5.5,fz-2.5,fz-0.2,2.6);
 }
 function extras(R,t,cx,cz,x0,x1,z0,z1,H){
   var wt = cl(0xffffff), gr = cl(0x9a9a9a);
   if(t === 'police'){ R.box(x0,x1,FH-0.15,FH+0.15,z1,z1+0.05,wt); R.box(cx-2.4,cx-1,H+0.2,H+0.9,cz,cz+1,cl(0xff2020)); R.box(cx+1,cx+2.4,H+0.2,H+0.9,cz,cz+1,cl(0x2040ff)); R.box(x1-1,x1-0.8,H+0.2,H+5.5,z0+1,z0+1.2,cl(0xdddddd)); R.box(x1-0.8,x1+0.8,H+3.5,H+5.2,z0+1,z0+1.1,cl(0xe0463a)); }
   if(t === 'hosp'){ R.box(cx-3,cx+3,H+0.2,H+0.3,cz-3,cz+3,cl(0x3a3f4a)); R.box(cx-1.3,cx-0.9,H+0.3,H+0.36,cz-1.6,cz+1.6,wt); R.box(cx+0.9,cx+1.3,H+0.3,H+0.36,cz-1.6,cz+1.6,wt); R.box(cx-1,cx+1,H+0.3,H+0.36,cz-0.2,cz+0.2,wt); R.box(cx-3.2,cx+3.2,3.4,3.6,z1,z1+0.8,cl(0x2f8fd8)); }
   if(t === 'bank'){ [-5,-3,3,5].forEach(function(o){ R.box(cx+o-0.35,cx+o+0.35,0,H-0.8,z1+0.1,z1+0.8,wt); }); R.box(cx-6,cx+6,H-0.8,H,z1,z1+0.9,wt); R.box(cx-6,cx+6,0,0.2,z1,z1+0.8,gr); }
-  if(t === 'fire'){ R.box(cx-6,cx-1.4,0.1,3.2,z1,z1+0.06,cl(0xcfd2d8)); R.box(cx+1.4,cx+6,0.1,3.2,z1,z1+0.06,cl(0xcfd2d8)); R.box(x0+0.5,x0+3,H,H+5,z0+1,z0+3.5,cl(0xc0392b)); }
+  if(t === 'fire'){ var fd = cl(0x2a2d36); [[cx-6,cx-1.4],[cx+1.4,cx+6]].forEach(function(s){ R.box(s[0]-0.15,s[0]+0.1,0,3.6,z1-0.55,z1+0.1,fd); R.box(s[1]-0.1,s[1]+0.15,0,3.6,z1-0.55,z1+0.1,fd); R.box(s[0]-0.15,s[1]+0.15,3.5,3.75,z1-0.55,z1+0.1,fd); }); R.box(x0,x1,3.9,4.15,z1,z1+0.12,wt); R.box(x0+0.5,x0+3,H,H+5,z0+1,z0+3.5,cl(0xc0392b)); }
   if(t === 'school'){ R.box(cx-0.9,cx+0.9,H+0.2,H+2.2,z1-1.2,z1-1,wt); R.box(x0,x1,H-0.2,H+0.2,z1,z1+0.4,cl(0x1b5e20)); }
   if(t === 'mall'){ R.box(cx-5.5,cx+5.5,H+0.2,H+2.6,z1-1.4,z1-1,cl(0xff7ab6)); }
   if(t === 'office'){ R.box(x0,x1,H-0.3,H+0.1,z0,z1+0.3,cl(0x2e8fa0)); R.box(cx-3.4,cx+3.4,3.4,3.6,z1,z1+0.8,cl(0x2e8fa0)); }
@@ -2026,7 +2120,7 @@ function vgSpawn(){
     VGP.forEach(function(o){ var n = spawnNPC('gang',0,0); n.lo = -22; n.hi = 22; n.zl = 140; n.x = o[0]; n.z = o[1]; n.g.position.set(n.x,0,n.z); VG.push(n); });
     say('ОХРАНА','Нарушитель на территории! Огонь!',3,'#ff4d4d'); }
 }
-var town5 = town; town = function(dt){ town5(dt); if(!townOff) vgSpawn(); };
+var town5 = town; town = function(dt){ town5(dt); if(!townOff) vgSpawn(); driveRumble(dt); };
 
 // ===== ЧАСТЬ 8: убежище с вещами, вилла дальше от дорог, плавные лифты, слабее Акабос и награда =====
 var akKills = 0, akWon = false, AKLOOT = false, GL = false;
@@ -2254,7 +2348,7 @@ function onlFrame(dt){
     } else {
       if(p.veh) onlDelVeh(p,true);
       p.g.visible = true; p.g.rotation.order = 'YXZ'; p.g.position.set(p.x,p.y + (p.dead ? 0.25 : 0),p.z); p.g.rotation.y = p.f; p.g.rotation.x = p.dead ? -Math.PI/2 : 0;
-      p.h.aim = p.aim && !p.dead; animH(p.h,p.ph,p.dead ? 0 : p.am); p.h.body.rotation.x = p.swim ? 0.3 : 0; if(p.swim) swimPose(p.h,p.ph);
+      p.h.aim = p.aim && !p.dead; animH(p.h,p.ph,p.dead ? 0 : p.am); p.h.body.rotation.x = p.swim ? 0.3 : 0; if(p.swim) swimPose(p.h,p.ph); else { p.h.head.rotation.set(0,0,0); p.h.body.rotation.z = 0; }
       p.tag.position.set(p.x,p.y + 2.4,p.z);
     }
     p.prox.x = p.x; p.prox.z = p.z; p.prox.y = p.y; p.prox.cy = p.y + 1.15; if(p.dead) p.prox.cy = -50;
@@ -2291,52 +2385,109 @@ function onlLeave(msg){
 }
 
 // ---- места в транспорте: машина/катер до 4, мотоцикл 2; вид от 1-го лица ----
-var SEATS = {c:[[-0.45,0.05],[0.45,0.05],[-0.45,1.05],[0.45,1.05]], o:[[-0.45,-0.2],[0.45,-0.2],[-0.45,0.95],[0.45,0.95]], b:[[0,0],[0,0.62]]};
-var EYE = {c:[0,1.3,0], o:[0,1.55,0], b:[0,1.62,0]};
+var SEATS = {c:[[-0.45,0.3],[0.45,0.3],[-0.45,1.05],[0.45,1.05]], o:[[-0.45,-0.2],[0.45,-0.2],[-0.45,0.95],[0.45,0.95]], b:[[0,0],[0,0.62]]};
+var EYE = {c:[0,1.28,0], o:[0,1.55,0], b:[0,1.62,0]};
 function vkOf(c){ return c.bike ? 'b' : c.boat ? 'o' : 'c'; }
 function seatWorld(vx,vz,yaw,s){ var cs = Math.cos(yaw), sn = Math.sin(yaw); return {x:vx + s[0]*cs + s[1]*sn, z:vz - s[0]*sn + s[1]*cs}; }
-var INT = null;
-function buildInt(){
-  var g = new THREE.Group(), dk = sm(0x24262d,0.9,0), dk2 = sm(0x1a1b20,0.9,0), hl = sm(0x4a4d58,0.95,0), seat = sm(0x3b3f4a,0.9,0), fl = sm(0x2c2e35,1,0), u = g.userData;
-  function B(w,h,d,x,y,z,m,par){ var b = bx(w,h,d,x,y,z,m,par||g); b.castShadow = false; b.receiveShadow = false; return b; }
-  B(1.46,0.03,1.36,0,1.485,0.2,hl);              /* потолок */
-  B(1.5,0.07,0.1,0,1.455,-0.5,dk);               /* верхняя рамка лобового */
-  [-1,1].forEach(function(s){
-    var a = B(0.07,0.07,0.72,s*0.79,1.25,-0.70,dk); a.rotation.x = -Math.PI/4;   /* стойки A */
-    B(0.06,0.06,1.4,s*0.775,1.465,0.2,dk);        /* рейлинги */
-    B(0.07,0.5,0.09,s*0.79,1.25,0.42,dk);         /* стойки B */
-    var cp = B(0.07,0.07,0.78,s*0.78,1.25,1.15,dk); cp.rotation.x = 0.69;          /* стойки C */
-    B(0.05,0.2,1.7,s*0.785,1.1,0.15,dk2);         /* дверные карты */
-  });
-  B(1.5,0.02,1.9,0,1.01,0.3,fl);                 /* пол */
-  B(1.5,0.14,0.38,0,0.97,-0.69,dk2);             /* торпедо */
-  B(0.62,0.1,0.2,-0.45,1.1,-0.62,dk2);           /* приборный козырёк */
-  B(0.5,0.05,0.12,0.35,1.07,-0.62,dk);           /* бардачок/панель */
-  function dial(x,col){
-    var o = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.012,18), bm(col)); o.rotation.x = Math.PI/2; o.position.set(x,1.1,-0.516); g.add(o);
-    var i = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.062,0.012,18), bm(0x07090c)); i.rotation.x = Math.PI/2; i.position.set(x,1.1,-0.512); g.add(i);
-    var n = new THREE.Group(); n.position.set(x,1.1,-0.503); g.add(n); B(0.007,0.055,0.004,0,0.027,0,bm(0xff3030),n); return n;
+var FPCAB = null;
+function dialTex(max,step,big,red){
+  var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), i, N = max/step, f, ang, r, s, co;
+  x.fillStyle = '#06141b'; x.beginPath(); x.arc(64,64,62,0,6.2832); x.fill();
+  x.strokeStyle = '#2f89a8'; x.lineWidth = 3; x.beginPath(); x.arc(64,64,60,0,6.2832); x.stroke();
+  for(i = 0; i <= N; i++){
+    f = i/N; ang = 2.2 - 4.4*f; s = Math.sin(ang); co = Math.cos(ang); var isBig = (i*step) % big === 0;
+    x.strokeStyle = (red && f > 0.82) ? '#ff4d4d' : '#d8f4ff'; x.lineWidth = isBig ? 3 : 1.5;
+    r = isBig ? 46 : 51; x.beginPath(); x.moveTo(64 - s*r, 64 - co*r); x.lineTo(64 - s*58, 64 - co*58); x.stroke();
+    if(isBig){ x.fillStyle = '#bfe9ff'; x.font = 'bold 12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i*step), 64 - s*34, 64 - co*34); }
   }
-  u.n2 = dial(-0.57,0xffa020); u.n1 = dial(-0.33,0x00f0ff);   /* тахометр, спидометр */
-  var wh = new THREE.Group(); wh.position.set(-0.45,1.0,-0.42); wh.rotation.x = -0.35; g.add(wh);
-  var sw = new THREE.Group(); wh.add(sw); u.sw = sw; u.s = 0;
-  sw.add(new THREE.Mesh(new THREE.TorusGeometry(0.16,0.022,6,20), dk2));
-  var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.04,10), sm(0x8a8f99,0.4,0.5)); hub.rotation.x = Math.PI/2; sw.add(hub);
-  B(0.3,0.03,0.02,0,0,0,dk2,sw); B(0.03,0.15,0.02,0,-0.075,0,dk2,sw);
-  B(0.3,0.08,0.03,0.05,1.37,-0.535,dk2); B(0.26,0.055,0.005,0.05,1.37,-0.52,bm(0x8aa0b8)); B(0.02,0.07,0.02,0.05,1.43,-0.52,dk2);   /* зеркало */
-  B(0.22,0.12,0.75,0,1.07,0.1,dk2); B(0.05,0.1,0.05,0,1.17,-0.15,dk);                /* консоль, рычаг */
-  [-0.45,0.45].forEach(function(x){ B(0.46,0.5,0.12,x,1.25,0.32,seat); B(0.2,0.12,0.1,x,1.4,0.32,seat); B(0.46,0.1,0.5,x,1.05,0.1,seat); });
-  B(1.46,0.45,0.12,0,1.22,1.05,seat); B(1.46,0.1,0.5,0,1.05,0.85,seat);
+  x.fillStyle = '#7fd0ff'; x.font = 'bold 11px sans-serif'; x.textAlign = 'center'; x.fillText(red ? 'x1000' : 'KM/H', 64, 96);
+  var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function screenTex(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 128; var x = c.getContext('2d'), i;
+  x.fillStyle = '#071018'; x.fillRect(0,0,256,128);
+  x.fillStyle = '#0d2733'; x.fillRect(0,0,256,24);
+  x.fillStyle = '#7fd0ff'; x.font = 'bold 15px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('LOW-POLY FM 101.5', 8, 12);
+  x.strokeStyle = '#1f6b86'; x.lineWidth = 2;
+  for(i = 0; i < 9; i++){ x.beginPath(); x.moveTo(i*32,24); x.lineTo(i*32,128); x.stroke(); }
+  for(i = 0; i < 5; i++){ x.beginPath(); x.moveTo(0,24+i*26); x.lineTo(256,24+i*26); x.stroke(); }
+  x.strokeStyle = '#ffd23f'; x.lineWidth = 4; x.beginPath(); x.moveTo(96,128); x.lineTo(96,76); x.lineTo(170,76); x.stroke();
+  x.fillStyle = '#ff4fa8'; x.beginPath(); x.moveTo(170,52); x.lineTo(182,84); x.lineTo(170,76); x.lineTo(158,84); x.closePath(); x.fill();
+  var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+/* Камера водителя: (-0.45, 1.30, 0.30) в системе машины, смотрит в -Z. Всё ниже рассчитано от неё. */
+function buildInt(){
+  var g = new THREE.Group(), u = g.userData;
+  var dk = sm(0x24262d,0.9,0), dk2 = sm(0x15161b,0.9,0), hl = sm(0x3a3c2c,0.95,0), seat = sm(0x3b3f4a,0.9,0), fl = sm(0x23252b,1,0);
+  function B(w,h,d,x,y,z,m,par){ var q = bx(w,h,d,x,y,z,m,par||g); q.castShadow = false; q.receiveShadow = false; return q; }
+  B(1.5,0.03,1.36,0,1.455,0.2,hl);
+  B(1.56,0.03,0.06,0,1.45,-0.5,dk2);
+  [-1,1].forEach(function(s){
+    var a1 = B(0.075,0.075,0.74,s*0.79,1.28,-0.70,dk2); a1.rotation.x = -Math.PI/4;
+    B(0.06,0.06,1.4,s*0.775,1.44,0.2,dk2);
+    B(0.07,0.5,0.09,s*0.79,1.28,0.42,dk2);
+    var cp = B(0.07,0.07,0.78,s*0.78,1.28,1.15,dk2); cp.rotation.x = 0.69;
+    B(0.06,0.2,1.7,s*0.78,1.17,0.15,dk2);
+    B(0.035,0.045,1.05,s*0.755,1.2,0.05,bm(0xe08a1e));
+    B(0.05,0.07,0.5,s*0.74,1.145,0.05,dk);
+  });
+  B(1.56,0.02,1.95,0,1.095,0.28,fl);
+  B(1.56,0.12,0.40,0,1.13,-0.62,dk2);                           /* торпедо: верх y=1.215, задняя грань z=-0.42 */
+  B(0.5,0.03,0.1,-0.45,1.205,-0.47,dk2);                       /* козырёк над приборкой */
+  B(0.5,0.07,0.01,-0.45,1.135,-0.415,bm(0x061a22));
+  var spd = new THREE.Mesh(new THREE.PlaneGeometry(0.095,0.095), new THREE.MeshBasicMaterial({map:dialTex(180,20,40,false)})); spd.position.set(-0.40,1.135,-0.408); g.add(spd);
+  var tch = new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.08), new THREE.MeshBasicMaterial({map:dialTex(8,1,1,true)})); tch.position.set(-0.51,1.135,-0.408); g.add(tch);
+  function needle(x,len,col){ var n = new THREE.Group(); n.position.set(x,1.135,-0.404); g.add(n); B(0.005,len,0.003,0,len/2,0,bm(col),n); return n; }
+  u.n1 = needle(-0.40,0.04,0xff5a9a); u.n2 = needle(-0.51,0.033,0xffa020);
+  [0xffb000,0x3cff7a,0xff3030].forEach(function(c,i){ B(0.009,0.009,0.003,-0.462+i*0.012,1.172,-0.405,bm(c)); });
+  var sg = new THREE.Group(); sg.position.set(0.14,1.13,-0.41); sg.rotation.y = -0.3; g.add(sg);
+  B(0.26,0.12,0.02,0,0,0,dk2,sg);
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.23,0.1), new THREE.MeshBasicMaterial({map:screenTex()})); scr.position.z = 0.0105; sg.add(scr);
+  B(0.5,0.05,0.14,0.5,1.2,-0.52,dk);
+  /* руль */
+  var wh = new THREE.Group(); wh.position.set(-0.45,1.075,-0.36); wh.rotation.x = -0.5; wh.updateMatrix(); g.add(wh);
+  var sw = new THREE.Group(); wh.add(sw); u.sw = sw; u.s = 0; u.wh = wh;
+  var wm = sm(0x101116,0.7,0.1);
+  sw.add(new THREE.Mesh(new THREE.TorusGeometry(0.125,0.024,6,22), wm));
+  var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.04,12), sm(0x8a8f99,0.4,0.5)); hub.rotation.x = Math.PI/2; sw.add(hub);
+  B(0.24,0.03,0.02,0,0,0,wm,sw); B(0.03,0.12,0.02,0,-0.06,0,wm,sw);
+  /* руки */
+  u.skinM = new THREE.MeshStandardMaterial({color:lin(0xdca078),roughness:0.85,flatShading:true});
+  u.slvM = new THREE.MeshStandardMaterial({color:lin(0xe8433a),roughness:0.9,flatShading:true});
+  u.hands = [-1,1].map(function(s){
+    var hg = new THREE.Group(); hg.position.set(s*0.088,0.088,0.012); sw.add(hg);
+    function HB(w,h,d,x,y,z,m){ var q = new THREE.Mesh(CUBE,m); q.scale.set(w,h,d); q.position.set(x,y,z); hg.add(q); return q; }
+    HB(0.07,0.06,0.07,0,0,0,u.skinM);
+    HB(0.075,0.026,0.04,0,0,0.045,u.skinM);
+    HB(0.075,0.01,0.01,0,0,0.067,u.skinM);
+    HB(0.022,0.045,0.032,-s*0.04,0.008,0.026,u.skinM);
+    return hg;
+  });
+  u.seg = [0,1,2,3].map(function(i){ var q = new THREE.Mesh(CUBE, i%2 ? u.skinM : u.slvM); q.castShadow = q.receiveShadow = false; g.add(q); return q; });
+  u.look = 0;
+  B(0.32,0.07,0.03,0.0,1.40,-0.535,dk2); B(0.28,0.05,0.005,0.0,1.40,-0.52,bm(0x8aa0b8)); B(0.02,0.06,0.02,0.0,1.45,-0.53,dk2);
+  B(0.22,0.12,0.75,0,1.16,0.1,dk2); B(0.05,0.1,0.05,0,1.25,-0.15,dk);
+  [-0.45,0.45].forEach(function(x){ B(0.46,0.5,0.12,x,1.3,0.66,seat); B(0.2,0.12,0.1,x,1.43,0.66,seat); B(0.46,0.1,0.5,x,1.13,0.42,seat); });
+  B(1.46,0.45,0.12,0,1.3,1.1,seat); B(1.46,0.1,0.5,0,1.13,0.9,seat);
   return g;
 }
+var _fz = new THREE.Vector3(0,0,1), _fd = new THREE.Vector3();
+function fpSeg(m,a,b,th){ _fd.subVectors(b,a); var len = _fd.length(); if(len < 0.001){ m.visible = false; return; } m.visible = true; m.position.copy(a).addScaledVector(_fd,0.5); m.scale.set(th,th,len); m.quaternion.setFromUnitVectors(_fz,_fd.multiplyScalar(1/len)); }
 function fpInt(k,on,st,dt){
-  if(!on || k.bike || k.boat){ if(INT && INT.visible) INT.visible = false; return; }
-  if(!INT) INT = buildInt();
-  if(INT.parent !== k.g) k.g.add(INT);
-  INT.visible = true;
-  var u = INT.userData, f = Math.min(1, Math.abs(k.v)/(k.max || 36));
-  u.s += (-Math.max(-1,Math.min(1,st))*1.1 - u.s)*Math.min(1,dt*10); u.sw.rotation.z = u.s;
-  u.n1.rotation.z = 2.2 - 4.4*f; u.n2.rotation.z = 2.2 - 4.4*Math.min(1,0.18 + f*0.7);
+  if(!on || k.bike || k.boat){ if(FPCAB && FPCAB.visible) FPCAB.visible = false; return; }
+  if(!FPCAB) FPCAB = buildInt();
+  if(FPCAB.parent !== k.g) k.g.add(FPCAB);
+  FPCAB.visible = true;
+  var u = FPCAB.userData, f = Math.min(1, Math.abs(k.v)*4.5/180);
+  u.s += (-Math.max(-1,Math.min(1,st))*1.1 - u.s)*Math.min(1,dt*10); u.sw.rotation.z = u.s; u.sw.updateMatrix();
+  u.n1.rotation.z = 2.2 - 4.4*f; u.n2.rotation.z = 2.2 - 4.4*Math.min(1,0.1 + Math.abs(k.v)/(k.max || 36)*0.75);
+  var lk = window.LPB_LOOK; if(lk && u.look !== lk.shirt*31 + lk.skin){ u.look = lk.shirt*31 + lk.skin; u.slvM.color.copy(lin(lk.shirt)); u.skinM.color.copy(lin(lk.skin)); }
+  var cx = -0.45;
+  [-1,1].forEach(function(s,i){
+    var H = u.hands[i].position.clone().applyMatrix4(u.sw.matrix).applyMatrix4(u.wh.matrix);
+    var S = new THREE.Vector3(cx + s*0.2, 1.26, 0.62), E = new THREE.Vector3(cx + s*0.33, 1.07, 0.5);
+    fpSeg(u.seg[i*2], S, E, 0.09); fpSeg(u.seg[i*2+1], E, H, 0.075);
+  });
 }
 function eyeCam(x,y,z,yaw,dt){
   if(lookId === null && !document.pointerLockElement){ var dk = Math.max(0, 1 - dt*2.5); fpo.yaw *= dk; fpo.pitch *= dk; }
@@ -2478,13 +2629,14 @@ var D={"⏸ Меню": ["⏸ Мәзір", "⏸ Menu", "⏸ Menu"], "Весь м�
 try{ cur=localStorage.getItem('lpb_lang')||'ru'; }catch(e){}
 if(!IDX.hasOwnProperty(cur)) cur='ru';
 D['Код']=['Код','Code','Code'];
-Object.assign(D,{"спасибо,это моя первая игра 💜":["рақмет, бұл менің алғашқы ойыным 💜","thank you, this is my first game 💜","merci, c'est mon premier jeu 💜"],"Прическа":["Шаш үлгісі","Hairstyle","Coiffure"],"Цвет волос":["Шаш түсі","Hair color","Couleur des cheveux"],"Головной убор":["Бас киім","Headwear","Couvre-chef"],"Цвет головного убора":["Бас киім түсі","Headwear color","Couleur du couvre-chef"],"Ёжик":["Кірпі","Buzz cut","Brosse"],"Каре":["Каре","Bob","Carré"],"Длинные":["Ұзын","Long","Longs"],"Хвост":["Құйрық","Ponytail","Queue de cheval"],"Афро":["Афро","Afro","Afro"],"Ирокез":["Ирокез","Mohawk","Iroquoise"],"Лысый":["Таз","Bald","Chauve"],"Без убора":["Бас киімсіз","None","Aucun"],"Кепка":["Кепка","Cap","Casquette"],"Бини":["Бини","Beanie","Bonnet"],"Ковбой":["Ковбой","Cowboy","Cowboy"],"Цилиндр":["Цилиндр","Top hat","Haut-de-forme"],"Панама":["Панама","Bucket hat","Bob"],"Каска":["Каска","Hard hat","Casque"],"Корона":["Тәж","Crown","Couronne"]});
+Object.assign(D,{"Спасибо, это моя первая игра 💜":["Рақмет, бұл менің алғашқы ойыным 💜","Thank you, this is my first game 💜","Merci, c'est mon premier jeu 💜"],"Прическа":["Шаш үлгісі","Hairstyle","Coiffure"],"Цвет волос":["Шаш түсі","Hair color","Couleur des cheveux"],"Головной убор":["Бас киім","Headwear","Couvre-chef"],"Цвет головного убора":["Бас киім түсі","Headwear color","Couleur du couvre-chef"],"Ёжик":["Кірпі","Buzz cut","Brosse"],"Каре":["Каре","Bob","Carré"],"Длинные":["Ұзын","Long","Longs"],"Хвост":["Құйрық","Ponytail","Queue de cheval"],"Афро":["Афро","Afro","Afro"],"Ирокез":["Ирокез","Mohawk","Iroquoise"],"Лысый":["Таз","Bald","Chauve"],"Без убора":["Бас киімсіз","None","Aucun"],"Кепка":["Кепка","Cap","Casquette"],"Бини":["Бини","Beanie","Bonnet"],"Ковбой":["Ковбой","Cowboy","Cowboy"],"Цилиндр":["Цилиндр","Top hat","Haut-de-forme"],"Панама":["Панама","Bucket hat","Bob"],"Каска":["Каска","Hard hat","Casque"],"Корона":["Тәж","Crown","Couronne"]});
+Object.assign(D,{"📳 Вибрация: вкл":["📳 Діріл: қосулы","📳 Vibration: on","📳 Vibration : activée"],"📳 Вибрация: выкл":["📳 Діріл: өшірулі","📳 Vibration: off","📳 Vibration : désactivée"]});
 Object.assign(D,{"👕 Скины":["👕 Скиндер","👕 Skins","👕 Skins"],"Цвет кожи":["Тері түсі","Skin tone","Teint"],"Классика":["Классика","Classic","Classique"],"Пляжник":["Жағажайшы","Beach boy","Plagiste"],"Клубный неон":["Клуб неоны","Club neon","Néon club"],"Морской":["Теңіз","Marine","Marin"],"Красный дракон":["Қызыл айдаһар","Red dragon","Dragon rouge"],"Золотой король":["Алтын патша","Golden king","Roi doré"],"Funkiton":["Funkiton","Funkiton","Funkiton"],"Лесной":["Орман","Forest","Forêt"]});
 Object.assign(D,{"⚙️ Качество графики": ["⚙️ Графика сапасы", "⚙️ Graphics quality", "⚙️ Qualité graphique"], "Авто": ["Авто", "Auto", "Auto"], "Низкая": ["Төмен", "Low", "Faible"], "Средняя": ["Орташа", "Medium", "Moyenne"], "Высокая": ["Жоғары", "High", "Élevée"], "Низкая: без теней, ближняя прорисовка. Для слабых телефонов.": ["Төмен: көлеңкесіз, жақын көрініс. Әлсіз телефондарға.", "Low: no shadows, short draw distance. For weak phones.", "Faible : sans ombres, affichage proche. Pour les téléphones peu puissants."], "Средняя: лёгкие тени и чёткое разрешение (до 1.4x). Для Redmi и похожих.": ["Орташа: жеңіл көлеңкелер және анық ажыратымдылық (1.4x дейін). Redmi және ұқсас телефондарға.", "Medium: light shadows and sharp resolution (up to 1.4x). For Redmi and similar phones.", "Moyenne : ombres légères et résolution nette (jusqu'à 1.4x). Pour Redmi et similaires."], "Высокая: полное разрешение и мягкие тени. Для флагманов (OnePlus, Samsung S и т.п.).": ["Жоғары: толық ажыратымдылық және жұмсақ көлеңкелер. Флагмандарға (OnePlus, Samsung S және т.б.).", "High: full resolution and soft shadows. For flagships (OnePlus, Samsung S, etc.).", "Élevée : pleine résolution et ombres douces. Pour les modèles haut de gamme (OnePlus, Samsung S, etc.)."], "Играйте вместе с разных телефонов и из разных сетей. Нужен интернет. Игроки видят друг друга, машины, чат и время суток. Прохожие, трафик и миссии у каждого свои.": ["Әртүрлі телефондар мен желілерден бірге ойнаңыздар. Интернет қажет. Ойыншылар бір-бірін, көліктерді, чатты және тәулік уақытын көреді. Жүргіншілер, трафик және тапсырмалар әркімде өз алдына.", "Play together from different phones and different networks. Internet is required. Players see each other, vehicles, chat and the time of day. Pedestrians, traffic and missions are separate for each player.", "Jouez ensemble depuis différents téléphones et réseaux. Internet est requis. Les joueurs se voient, voient les véhicules, le chat et l'heure du jour. Piétons, trafic et missions sont propres à chacun."], "Подойди к машине, катеру или мотоциклу друга и нажми «Сесть/выйти» — поедешь пассажиром (в машине и на катере до 4 человек, на мотоцикле 2). «Вид 1/3» (клавиша V) — вид от 1-го лица. Чат: кнопка «Чат» или клавиша T.": ["Досыңның көлігіне, катеріне немесе мотоциклына жақындап, «Отыру/шығу» батырмасын бас — жолаушы боп барасың (көлікте және катерде 4 адамға дейін, мотоциклде 2). «Көрініс 1/3» (V пернесі) — 1-ші жақтан көрініс. Чат: «Чат» батырмасы немесе T пернесі.", "Walk up to a friend's car, boat or motorbike and press “Enter/exit” — you will ride as a passenger (up to 4 people in a car or boat, 2 on a motorbike). “View 1/3” (V key) is the first-person view. Chat: the “Chat” button or the T key.", "Approche-toi de la voiture, du bateau ou de la moto d'un ami et appuie sur « Monter/descendre » — tu seras passager (jusqu'à 4 personnes en voiture ou en bateau, 2 à moto). « Vue 1/3 » (touche V) est la vue à la première personne. Chat : bouton « Chat » ou touche T."], "🔒 Создать приватную": ["🔒 Жеке бөлме құру", "🔒 Create private", "🔒 Créer une privée"], "🌍 Создать публичную": ["🌍 Ашық бөлме құру", "🌍 Create public", "🌍 Créer une publique"], "Войти по коду": ["Код арқылы кіру", "Join by code", "Rejoindre par code"], "🌍 Публичные серверы": ["🌍 Ашық серверлер", "🌍 Public servers", "🌍 Serveurs publics"], "🔄 Обновить": ["🔄 Жаңарту", "🔄 Refresh", "🔄 Actualiser"], "Не удалось загрузить сетевую библиотеку.": ["Желілік кітапхананы жүктеу мүмкін болмады.", "Could not load the network library.", "Impossible de charger la bibliothèque réseau."], "Отправь этот код друзьям, пусть введут его во вкладке «Онлайн».": ["Бұл кодты достарыңа жібер, олар «Онлайн» қойындысына енгізсін.", "Send this code to your friends so they can enter it in the “Online” tab.", "Envoie ce code à tes amis pour qu'ils le saisissent dans l'onglet « En ligne »."], "PvP: выкл": ["PvP: өшірулі", "PvP: off", "PvP : désactivé"], "PvP: вкл": ["PvP: қосулы", "PvP: on", "PvP : activé"], "Выйти из комнаты": ["Бөлмеден шығу", "Leave room", "Quitter la salle"], "Комната заполнена (10/10). Попробуй другую.": ["Бөлме толы (10/10). Басқасын байқап көр.", "The room is full (10/10). Try another one.", "La salle est pleine (10/10). Essaie une autre."], "Не удалось подключиться к серверу. Проверь интернет и попробуй ещё раз.": ["Серверге қосылу мүмкін болмады. Интернетті тексеріп, қайта көр.", "Could not connect to the server. Check your internet and try again.", "Connexion au serveur impossible. Vérifie ta connexion et réessaie."], "Связь потеряна, переподключение…": ["Байланыс үзілді, қайта қосылуда…", "Connection lost, reconnecting…", "Connexion perdue, reconnexion…"], "Ошибка входа в комнату": ["Бөлмеге кіру қатесі", "Error joining the room", "Erreur pour rejoindre la salle"], "Код комнаты — от 4 до 8 букв или цифр": ["Бөлме коды — 4-тен 8-ге дейін әріп немесе сан", "Room code: 4 to 8 letters or digits", "Code de salle : de 4 à 8 lettres ou chiffres"], "Загрузка сетевой библиотеки…": ["Желілік кітапхана жүктелуде…", "Loading network library…", "Chargement de la bibliothèque réseau…"], "Не удалось загрузить сетевую библиотеку. Проверь интернет.": ["Желілік кітапхананы жүктеу мүмкін болмады. Интернетті тексер.", "Could not load the network library. Check your internet.", "Impossible de charger la bibliothèque réseau. Vérifie ta connexion."], "Ты вышел из комнаты": ["Сен бөлмеден шықтың", "You left the room", "Tu as quitté la salle"], "Публичных серверов пока нет — создай свой!": ["Ашық серверлер әзірге жоқ — өзіңдікін жаса!", "No public servers yet — create your own!", "Pas encore de serveurs publics — crée le tien !"], "Полный": ["Толы", "Full", "Complet"], "Войти": ["Кіру", "Join", "Rejoindre"], "Поиск серверов…": ["Серверлер ізделуде…", "Searching for servers…", "Recherche de serveurs…"], "Не удалось получить список серверов.": ["Серверлер тізімін алу мүмкін болмады.", "Could not get the server list.", "Impossible d'obtenir la liste des serveurs."], "Чат": ["Чат", "Chat", "Chat"], "Отправить": ["Жіберу", "Send", "Envoyer"], "Вид от 1-го лица": ["1-ші жақтан көрініс", "First-person view", "Vue à la première personne"], "Вид от 3-го лица": ["3-ші жақтан көрініс", "Third-person view", "Vue à la troisième personne"], "Сначала войди в комнату: меню → «Онлайн»": ["Алдымен бөлмеге кір: мәзір → «Онлайн»", "First join a room: menu → “Online”", "Rejoins d'abord une salle : menu → « En ligne »"], "Твоё имя": ["Атың", "Your name", "Ton nom"], "КОД": ["КОД", "CODE", "CODE"], "Сообщение игрокам…": ["Ойыншыларға хабарлама…", "Message to players…", "Message aux joueurs…"]});
 Object.assign(D,{"Доберитесь до клуба «Маяк» и найдите вход": ["«Маяк» клубына жетіп, кіреберісті табыңыз", "Get to the Mayak club and find the entrance", "Rendez-vous au club Mayak et trouvez l'entrée"], "Оторвитесь от патрульных и доберитесь до убежища": ["Патрульдерден құтылып, панаға жетіңіз", "Shake off the patrols and reach the hideout", "Semez les patrouilles et rejoignez la planque"], "Угоните полицейскую машину и доставьте в гараж": ["Полиция көлігін алып, гаражға жеткізіңіз", "Steal a police car and deliver it to the garage", "Volez une voiture de police et livrez-la au garage"], "Вернитесь на дорогу с деньгами": ["Ақшамен жолға оралыңыз", "Get back to the road with the money", "Retournez sur la route avec l'argent"], "Уйдите от погони и спрячьтесь в гараже": ["Қуғыннан құтылып, гаражда тығылыңыз", "Lose the pursuit and hide in the garage", "Échappez à la poursuite et cachez-vous au garage"], "Победите Рейеса и его охрану": ["Рейесті және оның күзетін жеңіңіз", "Defeat Reyes and his guards", "Battez Reyes et ses gardes"], "Освободите Дэна": ["Дэнді босатыңыз", "Free Dan", "Libérez Dan"], "Заберите посылку у магазина": ["Сәлемдемені дүкеннен алыңыз", "Pick up the package at the store", "Récupérez le colis au magasin"], "Заберите туристов на набережной": ["Жағалаудағы туристерді алыңыз", "Pick up the tourists on the waterfront", "Prenez les touristes sur le front de mer"], "Сядьте в любую машину [F]": ["Кез келген көлікке отырыңыз [F]", "Get into any car [F]", "Montez dans n'importe quelle voiture [F]"], "Сядьте на мотоцикл [F]": ["Мотоциклге отырыңыз [F]", "Get on a motorbike [F]", "Montez sur une moto [F]"], "Вернитесь к инструктору Тиму": ["Нұсқаушы Тимге оралыңыз", "Return to instructor Tim", "Retournez voir le moniteur Tim"]});
 Object.assign(D,{"Вход/выход": ["Кіру/шығу", "Enter/Exit", "Entrer/sortir"], "Бег": ["Жүгіру", "Run", "Courir"], "Места": ["Орындар", "Seats", "Places"], "Вид 1/3": ["Көрініс 1/3", "View 1/3", "Vue 1/3"], "ПИСТОЛЕТ 9MM": ["ТАПАНША 9MM", "PISTOL 9MM", "PISTOLET 9MM"], "ДРОБОВИК": ["БЫТЫРАЛЫ МЫЛТЫҚ", "SHOTGUN", "FUSIL À POMPE"], "ЗОЛОТОЙ АВТОМАТ АКАБОС": ["АЛТЫН АВТОМАТ АКАБОС", "GOLDEN AKABOS RIFLE", "FUSIL DORÉ AKABOS"], "Не хватает денег": ["Ақша жеткіліксіз", "Not enough money", "Pas assez d'argent"], "Бармен • 1 этаж": ["Бармен • 1-қабат", "Bartender • Floor 1", "Barman • 1er étage"], "Инструктор • Банановый пляж": ["Нұсқаушы • Банан жағажайы", "Instructor • Banana Beach", "Moniteur • Plage des bananes"], "Добро пожаловать в «Маяк»! Что будешь?": ["«Маякқа» қош келдің! Не ішесің?", "Welcome to Mayak! What will you have?", "Bienvenue au Mayak ! Qu'est-ce que tu prends ?"], "Бодрящий коктейль": ["Қуаттандыратын коктейль", "Energizing cocktail", "Cocktail tonique"], "Слышал что-нибудь интересное?": ["Қызықты жаңалық естідің бе?", "Heard anything interesting?", "Une info intéressante ?"], "Ничего, спасибо": ["Жоқ, рахмет", "Nothing, thanks", "Rien, merci"], "Держи! Это бодрит лучше любой аптечки.": ["Мә! Бұл кез келген дәрі қобдишасынан жақсы сергітеді.", "Here you go! It perks you up better than any first-aid kit.", "Tiens ! Ça remonte mieux que n'importe quelle trousse de soins."], "Назад": ["Артқа", "Back", "Retour"], "Полиция уже в курсе перестрелок у клуба. Лучше иметь запасной путь — гараж на западе.": ["Полиция клуб маңындағы атыс туралы біледі. Қосалқы жол болғаны жөн — батыстағы гараж.", "The police already know about the shootings near the club. Better have a backup route — the garage in the west.", "La police est déjà au courant des fusillades près du club. Mieux vaut avoir une issue de secours : le garage à l'ouest."], "Привет! Я Тим, инструктор. На бананах катаются туристы — гидроциклы тянут их вдоль берега.": ["Сәлем! Мен Тиммін, нұсқаушымын. Туристер бананда тебеді — гидроциклдер оларды жағалау бойымен тартады.", "Hi! I'm Tim, the instructor. Tourists ride the bananas — jet skis tow them along the shore.", "Salut ! Je suis Tim, le moniteur. Les touristes font de la banane — des jet-skis les tractent le long de la côte."], "Расскажи про бананы": ["Банандар туралы айтып бер", "Tell me about the bananas", "Parle-moi des bananes"], "Начать маршрут по буйкам": ["Буйлар бойынша маршрутты бастау", "Start the buoy route", "Commencer le parcours des bouées"], "Пока!": ["Сау бол!", "Bye!", "Salut !"], "Плыви от берега по прямой — буйки красные с белой полосой. Не заплывай под гидроциклы!": ["Жағадан түзу жүз — буйлар ақ жолақты қызыл. Гидроциклдердің астына жүзіп кірме!", "Swim straight out from the shore — the buoys are red with a white stripe. Don't swim under the jet skis!", "Nage droit depuis la rive — les bouées sont rouges à bande blanche. Ne nage pas sous les jet-skis !"]});
 Object.assign(D,{"Добро пожаловать в Low-Poly Beach": ["Low-Poly Beach қош келдіңіз", "Welcome to Low-Poly Beach", "Bienvenue à Low-Poly Beach"], "Мира сообщает Дэну, что его ждут возле маяка. Нужно найти машину, доехать до клуба и найти вход.": ["Мира Дэнді маяктың жанында күтіп жатқанын хабарлайды. Көлік тауып, клубқа жетіп, кіреберісті табу керек.", "Mira tells Dan he is expected by the lighthouse. Find a car, drive to the club and find the entrance.", "Mira prévient Dan qu'on l'attend près du phare. Trouve une voiture, rends-toi au club et trouve l'entrée."], "Акулы": ["Акулалар", "Sharks", "Requins"], "На территории клуба появились опасные люди. Нужно разобраться с четырьмя охранниками и получить от них информацию.": ["Клуб аумағында қауіпті адамдар пайда болды. Төрт күзетшімен күресіп, олардан ақпарат алу керек.", "Dangerous people have appeared on the club grounds. Deal with the four guards and get information from them.", "Des gens dangereux sont apparus dans l'enceinte du club. Occupe-toi des quatre gardes et obtiens des informations."], "Полицейская облава": ["Полиция қуғыны", "Police Raid", "Rafle de police"], "Полиция начинает преследование. Нужно оторваться от патрульных и добраться до безопасного убежища.": ["Полиция қуғындай бастады. Патрульдерден құтылып, қауіпсіз панаға жету керек.", "The police start a pursuit. Shake off the patrols and reach a safe hideout.", "La police se lance à ta poursuite. Sème les patrouilles et rejoins une planque."], "Последний круг": ["Соңғы айналым", "The Last Lap", "Le dernier tour"], "Участвуй в городской гонке. Пройди пять контрольных точек и финишируй за 85 секунд.": ["Қалалық жарысқа қатыс. Бес бақылау нүктесінен өтіп, 85 секундта мәреге жет.", "Take part in the city race. Pass five checkpoints and finish in 85 seconds.", "Participe à la course en ville. Passe cinq points de contrôle et termine en 85 secondes."], "Полицейский крузер": ["Полиция көлігі", "Police Cruiser", "Voiture de police"], "Найди полицейскую машину и доставь её в гараж на востоке города.": ["Полиция көлігін тауып, қаланың шығысындағы гаражға жеткіз.", "Find a police car and deliver it to the garage in the east of the city.", "Trouve une voiture de police et livre-la au garage à l'est de la ville."], "Долг Рейесу": ["Рейеске қарыз", "Debt to Reyes", "Dette envers Reyes"], "Отправляйся на склад, найди деньги и вернись обратно.": ["Қоймаға барып, ақшаны тауып, қайтып кел.", "Head to the warehouse, find the money and come back.", "Va à l'entrepôt, trouve l'argent et reviens."], "Большая погоня": ["Үлкен қуғын", "The Big Chase", "La grande poursuite"], "После событий на складе полиция снова начинает погоню. Доберись до гаража и спрячься.": ["Қоймадағы оқиғадан кейін полиция қайтадан қуа бастайды. Гаражға жетіп, тығыл.", "After the warehouse incident the police chase you again. Reach the garage and hide.", "Après l'incident à l'entrepôt, la police te poursuit à nouveau. Rejoins le garage et cache-toi."], "Конец Рейеса": ["Рейестің соңы", "The End of Reyes", "La fin de Reyes"], "Настало время финального противостояния. Найди Рейеса и освободи Дэна.": ["Соңғы текетірес уақыты келді. Рейесті тауып, Дэнді босат.", "Time for the final showdown. Find Reyes and free Dan.", "L'heure de l'affrontement final est venue. Trouve Reyes et libère Dan."], "Срочная доставка": ["Шұғыл жеткізу", "Rush Delivery", "Livraison urgente"], "Получи посылку и доставь её в указанное место, пока не истекло время.": ["Сәлемдемені алып, уақыт біткенше көрсетілген жерге жеткіз.", "Pick up a package and deliver it to the marked spot before time runs out.", "Récupère un colis et livre-le à l'endroit indiqué avant la fin du temps."], "Городское такси": ["Қала таксиі", "City Taxi", "Taxi de ville"], "Забери туристов на набережной и отвези их в нужное место.": ["Жағалаудағы туристерді алып, керекті жерге апар.", "Pick up tourists on the waterfront and take them to their destination.", "Prends des touristes sur le front de mer et emmène-les à destination."], "Мотопробег": ["Мотожорық", "Motorbike Run", "Rallye moto"], "Сядь на мотоцикл и пройди пять контрольных точек по городу.": ["Мотоциклге отырып, қала бойынша бес бақылау нүктесінен өт.", "Get on a motorbike and pass five checkpoints around the city.", "Monte sur une moto et passe cinq points de contrôle dans la ville."], "Большая гонка": ["Үлкен жарыс", "The Big Race", "La grande course"], "Выбери спорткар или мотоцикл и участвуй в большой гонке на загородной трассе. Пройди семь контрольных точек и доберись до финиша за 150 секунд.": ["Спорткар немесе мотоцикл таңдап, қаладан тыс трассадағы үлкен жарысқа қатыс. Жеті бақылау нүктесінен өтіп, 150 секундта мәреге жет.", "Choose a sports car or motorbike and enter the big race on the out-of-town track. Pass seven checkpoints and reach the finish in 150 seconds.", "Choisis une voiture de sport ou une moto et participe à la grande course sur le circuit hors de la ville. Passe sept points de contrôle et arrive en 150 secondes."], "Банановый пляж": ["Банан жағажайы", "Banana Beach", "Plage des bananes"], "На пляже туристы катаются на бананах, которые тянут гидроциклы. Отправляйся к четырём буйкам, проверь маршрут и вернись к инструктору.": ["Жағажайда туристер гидроциклдер тартатын банандарда тебеді. Төрт буйға барып, бағытты тексеріп, нұсқаушыға оралыңыз.", "On the beach tourists ride bananas towed by jet skis. Head to the four buoys, check the route and return to the instructor.", "Sur la plage, des touristes font de la banane tractée par des jet-skis. Rends-toi aux quatre bouées, vérifie le parcours et reviens voir le moniteur."], "▶ Начать": ["▶ Бастау", "▶ Start", "▶ Commencer"], "▶ Продолжить": ["▶ Жалғастыру", "▶ Continue", "▶ Continuer"], "ПРОДОЛЖИТЬ": ["ЖАЛҒАСТЫРУ", "CONTINUE", "CONTINUER"]});
-var TM={'утро':['таң','morning','matin'],'день':['күн','day','jour'],'вечер':['кеш','evening','soir'],'ночь':['түн','night','nuit']};
+var TM={'рассвет':['таң атысы','dawn','aube'],'закат':['күн батысы','sunset','coucher du soleil'],'утро':['таң','morning','matin'],'день':['күн','day','jour'],'вечер':['кеш','evening','soir'],'ночь':['түн','night','nuit']};
 var H=[[/^Устраните охранников \((.+)\)$/,["Күзетшілерді жойыңыз ($1)", "Take out the guards ($1)", "Éliminez les gardes ($1)"]],[/^Точка (\d+)\/(\d+), осталось (\d+) с$/,["$1/$2-нүкте, $3 с қалды", "Checkpoint $1/$2, $3 s left", "Point $1/$2, il reste $3 s"]],[/^Найдите деньги на складе \((\d+)\/3 охранников\)$/,["Қоймадан ақша табыңыз ($1/3 күзетші)", "Find the money in the warehouse ($1/3 guards)", "Trouvez l'argent à l'entrepôt ($1/3 gardes)"]],[/^Доставьте посылку: (.*)$/,["Сәлемдемені жеткізіңіз: $1", "Deliver the package: $1", "Livrez le colis : $1"]],[/^Отвезите туристов: (.*)$/,["Туристерді апарыңыз: $1", "Take the tourists to: $1", "Emmenez les touristes : $1"]],[/^Старт через (.*)$/,["Старт: $1", "Start in $1", "Départ dans $1"]],[/^Доплывите до буйков \((.*)\)$/,["Буйларға дейін жүзіңіз ($1)", "Swim to the buoys ($1)", "Nagez jusqu'aux bouées ($1)"]]];
 function hint(h,i){ if(D[h]) return D[h][i]; for(var j=0;j<H.length;j++){ var m=h.match(H[j][0]); if(m) return H[j][1][i].replace(/\$(\d)/g,function(_,n){ return m[n]; }); } return h; }
 var MN=['НЕГІЗГІ','MAIN','PRINCIPALE'], PB=['ҚОСЫМША','SIDE','SECONDAIRE'];
@@ -2495,7 +2647,7 @@ function rx(k){ var m, i=IDX[cur];
   if(m=k.match(/^Миссия выполнена: (.+) \+\$(\d+)$/)){ var t=D[m[1]]?D[m[1]][i]:m[1]; return [ 'Тапсырма орындалды: ','Mission complete: ','Mission accomplie : '][i]+t+' +$'+m[2]; }
   if(m=k.match(/^(\d+)\s+доллар\S*$/)) return m[1]+' '+['доллар','dollars','dollars'][i];
   if(m=k.match(/^(\d+) кадров в секунду$/)) return m[1]+' '+['кадр/сек','FPS','images/s'][i];
-  if(m=k.match(/^(🕒 )?(\d\d:\d\d) · (утро|день|вечер|ночь)$/)) return (m[1]||'')+m[2]+' · '+TM[m[3]][i];
+  if(m=k.match(/^(🕒 )?(\d\d:\d\d) · (рассвет|утро|день|вечер|закат|ночь)$/)) return (m[1]||'')+m[2]+' · '+TM[m[3]][i];
   if((m=k.match(/^(.+?)(\s+\(\$\d+\)| \| .*)$/))&&D[m[1]]) return D[m[1]][i]+m[2];
   return null; }
 /* auto-translate: any Russian text without a built-in translation is translated online and cached */
@@ -2757,6 +2909,7 @@ var tb=document.querySelector('#menu .tabs'); if(tb){ tb.style.position='relativ
       }
       a.needsUpdate=true;
     });
+    window.LPB_LOOK = {shirt:s[0], skin:TONES[S.tone]};
     rebuild();
   }
 
@@ -2825,6 +2978,17 @@ var tb=document.querySelector('#menu .tabs'); if(tb){ tb.style.position='relativ
     tsk.style.display='block'; nsk.className='tab on'; preview();
   });
   others.forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('click',function(){ tsk.style.display='none'; nsk.className='tab'; }); });
+})();
+</script>
+<script type="text/lpb-defer">
+(function(){
+  var box=document.getElementById('lpb-aud'); if(!box || !box.children[1] || !navigator.vibrate) return;
+  var pn=box.children[1], on=true; try{ on=localStorage.getItem('lpb_vib')!=='0'; }catch(e){}
+  var b=document.createElement('button'); b.type='button';
+  b.style.cssText='display:block;width:100%;margin-top:10px;background:rgba(56,189,248,.16);border:2px solid #38bdf8;color:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:left';
+  function lab(){ b.textContent=on?'📳 Вибрация: вкл':'📳 Вибрация: выкл'; b.style.opacity=on?'1':'.6'; }
+  b.onclick=function(e){ e.stopPropagation(); on=!on; try{ localStorage.setItem('lpb_vib',on?'1':'0'); }catch(x){} if(window.LPB_vibSet) window.LPB_vibSet(on); lab(); if(on) try{ navigator.vibrate(40); }catch(x){} };
+  lab(); pn.appendChild(b);
 })();
 </script>
 <script>
