@@ -10,3 +10,4 @@ LOW-POLY BEACH — Android APK
 3. Выбери workflow "Build LOW-POLY BEACH APK".
 4. Нажми Run workflow.
 5. После завершения открой запуск и скачай артефакт LOW-POLY-BEACH-APK.
+
