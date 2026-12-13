@@ -40,6 +40,20 @@ jobs:
       - name: Copy current game HTML into Android app
         run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
 
+      - name: Extract original Funkiton Games logo for app icon
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib, re
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r"lg2\.src='data:image/jpeg;base64,([^']+)'", html)
+          if not match:
+              raise SystemExit("Original Funkiton Games logo was not found in index.html")
+          target = pathlib.Path("android/app/src/main/res/drawable-nodpi/funkiton_logo.jpg")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(base64.b64decode(match.group(1)))
+          print(f"Launcher logo extracted: {target.stat().st_size} bytes")
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
