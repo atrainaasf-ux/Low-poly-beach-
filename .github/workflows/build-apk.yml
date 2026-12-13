@@ -40,20 +40,41 @@ jobs:
       - name: Copy current game HTML into Android app
         run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
 
-      - name: Extract original Funkiton Games logo for app icon
+      - name: Create symbol-only Funkiton launcher icon (no text)
         run: |
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
-          import base64, pathlib, re
-          html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r"lg2\.src='data:image/jpeg;base64,([^']+)'", html)
-          if not match:
-              raise SystemExit("Original Funkiton Games logo was not found in index.html")
-          target = pathlib.Path("android/app/src/main/res/drawable-nodpi/funkiton_logo.jpg")
-          target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_bytes(base64.b64decode(match.group(1)))
-          print(f"Launcher logo extracted: {target.stat().st_size} bytes")
-          PY
+          import base64, io, pathlib, re
+          from PIL import Image
 
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r"lg2\\.src='data:image/jpeg;base64,([^']+)'", html)
+          if not match:
+              raise SystemExit("Original Funkiton logo image was not found")
+          source = Image.open(io.BytesIO(base64.b64decode(match.group(1)))).convert("RGBA")
+
+          # The upper part is the original star/orbit symbol; the wordmark is below it.
+          symbol = source.crop((0, 0, source.width, int(source.height * 0.70)))
+          pixels = symbol.load()
+          for y in range(symbol.height):
+              for x in range(symbol.width):
+                  r, g, b, a = pixels[x, y]
+                  # Make the black canvas transparent while preserving the purple mark.
+                  if max(r, g, b) < 18:
+                      pixels[x, y] = (0, 0, 0, 0)
+          bbox = symbol.getbbox()
+          if not bbox:
+              raise SystemExit("Could not isolate the original symbol")
+          symbol = symbol.crop(bbox)
+          symbol.thumbnail((420, 420), Image.Resampling.LANCZOS)
+
+          canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+          canvas.alpha_composite(symbol, ((512 - symbol.width) // 2, (512 - symbol.height) // 2))
+          target = pathlib.Path("android/app/src/main/res/drawable-nodpi/funkiton_logo.png")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(target, optimize=True)
+          print(f"Symbol-only launcher icon created: {target} ({symbol.width}x{symbol.height}, no wordmark)")
+          PY
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
