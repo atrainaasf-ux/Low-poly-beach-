@@ -48,7 +48,7 @@ jobs:
           from PIL import Image
 
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r"lg2\\.src='data:image/jpeg;base64,([^']+)'", html)
+          match = re.search(r"lg2\.src='data:image/jpeg;base64,([^']+)'", html)
           if not match:
               raise SystemExit("Original Funkiton logo image was not found")
           source = Image.open(io.BytesIO(base64.b64decode(match.group(1)))).convert("RGBA")
