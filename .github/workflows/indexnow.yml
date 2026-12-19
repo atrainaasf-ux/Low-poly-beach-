@@ -1,0 +1,32 @@
+name: Notify search engines (IndexNow)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify IndexNow about official game pages
+        env:
+          INDEXNOW_KEY: 9d7b4e2c8a6f41b3a5d0e7c9f2a8146b
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -X POST "https://api.indexnow.org/indexnow" \
+            --data-binary @- <<JSON
+          {
+            "host": "funkitonbeach.vercel.app",
+            "key": "${INDEXNOW_KEY}",
+            "keyLocation": "https://funkitonbeach.vercel.app/9d7b4e2c8a6f41b3a5d0e7c9f2a8146b.txt",
+            "urlList": [
+              "https://funkitonbeach.vercel.app/",
+              "https://funkitonbeach.vercel.app/about.html"
+            ]
+          }
+          JSON
